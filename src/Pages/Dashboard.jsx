@@ -1,212 +1,279 @@
-import React, { useEffect, useState } from "react";
+import { AlertCircle, FileText, Plus, RotateCw, Search, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import Navbar from "../Components/Navbar";
 import ResumeCard from "../Components/ResumeCard";
-import { useNavigate } from "react-router-dom";
-import API from "../../api/axios";
-import CV from "../assets/CV.png";
-import { Plus, Upload, LayoutTemplate, FileText, Sparkles, ChevronRight } from "lucide-react";
+import ResumeDocument from "../Components/resume/ResumeDocument";
+import ResumeThumbnail from "../Components/resume/ResumeThumbnail";
+import { usePrintResume } from "../Components/resume/usePrintResume";
+import ConfirmDialog from "../Components/ui/ConfirmDialog";
+import { buttonClass } from "../Components/ui/styles";
+import { getErrorMessage } from "../lib/api";
+import { cvService } from "../lib/cvService";
+import { downloadJson, parseResumeFile, toJsonResume } from "../lib/jsonResume";
+import { DEFAULT_SETTINGS, SAMPLE_CONTENT, documentTitle, fileNameFor, normalizeContent } from "../lib/resume";
+import { inputClass } from "../Components/ui/styles";
+import { selectUser } from "../store/userSlice";
+import { TEMPLATES } from "../templates";
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const user = useSelector(selectUser);
 
-  const [layouts, setLayouts] = useState([]);
   const [cvs, setCvs] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [state, setState] = useState("loading"); // loading | ready | error
+  const [reloadKey, setReloadKey] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [busyId, setBusyId] = useState(null);
+  const [toDelete, setToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("recent"); // recent | name
+  const fileInputRef = useRef(null);
 
-  /* --- LOGIC: identical --- */
-  const handleCreateCV = async () => {
-    try {
-      const token = localStorage.getItem("cv_token");
-      const res = await API.post(
-        "/cv",
-        { title: "Untitled Resume", content: {}, template: "default" },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      navigate(`/editor/${res.data.cv._id}`);
-    } catch {
-      alert("Failed to create resume");
-    }
-  };
+  const visibleCvs = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = q ? cvs.filter((cv) => (cv.title || "").toLowerCase().includes(q)) : cvs;
+    return [...filtered].sort((a, b) =>
+      sort === "name"
+        ? (a.title || "").localeCompare(b.title || "")
+        : new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)
+    );
+  }, [cvs, query, sort]);
 
+  // Off-screen render used for "Download PDF" straight from the dashboard.
+  const [exportContent, setExportContent] = useState(null);
+  const exportRef = useRef(null);
+  const print = usePrintResume(exportRef, exportContent, { onAfterPrint: () => setExportContent(null) });
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        const token = localStorage.getItem("cv_token");
-        const headers = { Authorization: `Bearer ${token}` };
-        const [layoutRes, cvRes] = await Promise.all([
-          API.get("/layout", { headers }),
-          API.get("/cv", { headers }),
-        ]);
-        setLayouts(layoutRes.data.layouts || []);
-        setCvs(cvRes.data.cvs || []);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
+    let cancelled = false;
+    cvService
+      .list()
+      .then((list) => {
+        if (cancelled) return;
+        setCvs(list);
+        setState("ready");
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setState("error");
+        toast.error(getErrorMessage(error, "Couldn't load your resumes."));
+      });
+    return () => {
+      cancelled = true;
     };
-    fetchData();
-  }, []);
+  }, [reloadKey]);
 
-  const createCVFromLayout = async (templateKey) => {
+  // Print once the off-screen document has rendered. `print` changes identity on
+  // every render, so remember what was already printed to avoid a second dialog.
+  const printedRef = useRef(null);
+  useEffect(() => {
+    if (exportContent && printedRef.current !== exportContent) {
+      printedRef.current = exportContent;
+      print();
+    }
+  }, [exportContent, print]);
+
+  const retry = () => {
+    setState("loading");
+    setReloadKey((k) => k + 1);
+  };
+
+  const createResume = async (template = DEFAULT_SETTINGS.template) => {
+    if (creating) return;
+    setCreating(true);
     try {
-      const token = localStorage.getItem("cv_token");
-      const res = await API.post(
-        "/cv",
-        { title: "Untitled Resume", content: {}, template: templateKey },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      navigate(`/editor/${res.data.cv._id}`);
-    } catch {
-      alert("Failed to create CV");
+      const basic = { name: "", email: user?.email || "" };
+      const cv = await cvService.create({ content: { basic, settings: { ...DEFAULT_SETTINGS, template } } });
+      navigate(`/editor/${cv._id}`);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Couldn't create a resume."));
+      setCreating(false);
     }
   };
 
-  /* --- UI only simplified below --- */
+  const withBusy = (id, task) => async () => {
+    setBusyId(id);
+    try {
+      await task();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const download = (cv) =>
+    withBusy(cv._id, async () => {
+      const full = cv.content && Object.keys(cv.content).length ? cv : await cvService.get(cv._id);
+      setExportContent(normalizeContent(full.content));
+    });
+
+  const exportJson = (cv) =>
+    withBusy(cv._id, async () => {
+      const full = cv.content && Object.keys(cv.content).length ? cv : await cvService.get(cv._id);
+      const content = normalizeContent(full.content);
+      downloadJson(toJsonResume(content), `${fileNameFor(content)}.json`);
+    });
+
+  const importFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // allow re-importing the same file
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      toast.error("That file is too large to be a resume (max 1 MB).");
+      return;
+    }
+    setCreating(true);
+    try {
+      const content = parseResumeFile(await file.text());
+      const cv = await cvService.create({ title: documentTitle(content), content });
+      toast.success("Resume imported");
+      navigate(`/editor/${cv._id}`);
+    } catch (error) {
+      toast.error(error.response ? getErrorMessage(error) : error.message);
+      setCreating(false);
+    }
+  };
+
+  const duplicate = (cv) =>
+    withBusy(cv._id, async () => {
+      const copy = await cvService.duplicate(cv._id);
+      setCvs((prev) => [copy, ...prev]);
+      toast.success("Resume duplicated");
+    });
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await cvService.remove(toDelete._id);
+      setCvs((prev) => prev.filter((cv) => cv._id !== toDelete._id));
+      toast.success("Resume deleted");
+      setToDelete(null);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Couldn't delete the resume."));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-800">
+    <div className="min-h-screen bg-brand-50">
       <Navbar />
 
-      <main className="max-w-6xl mx-auto p-6">
-        {/* === Header Section === */}
-        <section className="mb-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <h1 className="text-2xl font-semibold text-gray-900 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-blue-600" />
-              Dashboard
-            </h1>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">My resumes</h1>
+            <p className="mt-1 text-sm text-slate-500">Create one resume per type of role you're applying for.</p>
           </div>
-          <p className="text-gray-600 mt-2 text-sm">
-            Manage or upload your resumes and explore available templates.
-          </p>
-        </section>
+          <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass()}>
+            <Plus className="h-4 w-4" /> {creating ? "Creating…" : "New resume"}
+          </button>
+        </div>
 
-        {/* Resume Creation */}
-        <section className="mb-10 grid gap-4 sm:grid-cols-2 ">
-          <div
-            onClick={handleCreateCV}
-            className="border p-5 rounded-lg hover:bg-blue-50 cursor-pointer"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="font-semibold">Create New Resume</h2>
-              <ChevronRight className="h-4 w-4 text-gray-500" />
-            </div>
-            <p className="text-sm text-gray-600 mb-3">
-              Start from scratch using our editor
-            </p>
-            <button className="flex items-center text-blue-600 text-sm font-medium">
-              <Plus className="h-4 w-4 mr-1" /> Create
-            </button>
-          </div>
-        </section>
-
-        {/* === Templates Section === */}
-        <section className="mb-10">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            Templates ({layouts.length})
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Select a template to start editing instantly
-          </p>
-
-          {isLoading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-40 bg-gray-200 rounded-md animate-pulse"></div>
-              ))}
-            </div>
-          ) : layouts.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {layouts.map((layout) => (
-                <div
-                  key={layout._id}
-                  onClick={() => createCVFromLayout(layout.templateKey)}
-                  className="border rounded-md p-3 hover:bg-gray-50 cursor-pointer"
-                >
-                  <img
-                    src={layout.thumbnail}
-                    alt={layout.name}
-                    className="h-32 w-full object-cover rounded-md mb-2"
-                  />
-                  <p className="font-medium text-sm">{layout.name}</p>
+        <section className="mt-8" aria-busy={state === "loading"}>
+          {state === "loading" && (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <div className="aspect-210/170 animate-pulse bg-slate-100" />
+                  <div className="space-y-2 p-4">
+                    <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200" />
+                    <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
+                  </div>
                 </div>
               ))}
             </div>
-          ) : (
-            <p className="text-gray-500 text-sm">No templates available.</p>
           )}
-        </section>
 
-        {/* === My Resumes Section === */}
-        <section>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            My Resumes ({cvs.length})
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Edit or manage your saved resumes
-          </p>
-
-          {isLoading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-36 bg-gray-200 rounded-md animate-pulse"></div>
-              ))}
-            </div>
-          ) : cvs.length === 0 ? (
-            <div className="border border-dashed rounded-md text-center p-10 bg-white">
-              <FileText className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-              <p className="text-gray-700 font-medium mb-1">No resumes yet</p>
-              <p className="text-gray-500 text-sm mb-4">
-                Click below to create your first one
-              </p>
-              <button
-                onClick={handleCreateCV}
-                className="inline-flex items-center bg-blue-600 text-white text-sm font-medium px-5 py-2 rounded hover:bg-blue-700"
-              >
-                <Plus className="h-4 w-4 mr-1" /> Create Resume
+          {state === "error" && (
+            <div className="flex flex-col items-center rounded-xl border border-accent-100 bg-accent-50 px-6 py-10 text-center">
+              <AlertCircle className="h-8 w-8 text-accent-500" />
+              <p className="mt-3 font-medium text-brand-600">We couldn't load your resumes.</p>
+              <button type="button" onClick={retry} className={buttonClass({ variant: "secondary", className: "mt-4" })}>
+                <RotateCw className="h-4 w-4" /> Try again
               </button>
             </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          )}
+
+          {state === "ready" && cvs.length === 0 && (
+            <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+              <span className="rounded-2xl bg-brand-50 p-4 text-brand-600">
+                <FileText className="h-8 w-8" />
+              </span>
+              <h2 className="mt-4 text-lg font-semibold text-slate-900">No resumes yet</h2>
+              <p className="mt-1 max-w-sm text-sm text-slate-500">
+                Start from scratch or pick a template below. You can switch templates any time.
+              </p>
+              <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass({ className: "mt-6" })}>
+                <Plus className="h-4 w-4" /> Create your first resume
+              </button>
+            </div>
+          )}
+
+          {state === "ready" && cvs.length > 0 && (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {cvs.map((cv) => (
                 <ResumeCard
                   key={cv._id}
-                  item={{
-                    title: cv.title,
-                    thumbnail: cv.thumbnail,
-                    templateName:
-                      cv.source === "upload" ? "Uploaded Resume" : cv.template,
-                    updatedAt: cv.updatedAt,
-                  }}
-                  onEdit={() => navigate(`/editor/${cv._id}`)}
-                  onPreview={() => navigate(`/editor/${cv._id}?preview=true`)}
-                  onDownload={() => navigate(`/payment?cvId=${cv._id}`)}
-                  onShare={() => navigate(`/payment?cvId=${cv._id}`)}
-                  onDelete={async () => {
-                    if (!window.confirm("Delete this resume permanently?"))
-                      return;
-                    const token = localStorage.getItem("cv_token");
-                    await API.delete(`/cv/${cv._id}`, {
-                      headers: { Authorization: `Bearer ${token}` },
-                    });
-                    setCvs((prev) => prev.filter((r) => r._id !== cv._id));
-                  }}
+                  cv={cv}
+                  busy={busyId === cv._id}
+                  onDownload={download(cv)}
+                  onDuplicate={duplicate(cv)}
+                  onDelete={() => setToDelete(cv)}
                 />
               ))}
             </div>
           )}
         </section>
 
-        {/* === Footer === */}
-        <footer className="mt-12 border-t pt-4 text-sm text-gray-500 text-center">
-          <div className="flex justify-center items-center gap-2">
-            <img src={CV} alt="logo" className="h-8 w-8" />
-            <span>© {new Date().getFullYear()}CareerMaker.All rights reserved.</span>
+        <section className="mt-14">
+          <h2 className="text-lg font-semibold text-slate-900">Start from a template</h2>
+          <p className="mt-1 text-sm text-slate-500">All templates are ATS-friendly and export as text-based PDFs.</p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-3">
+            {TEMPLATES.map((template) => (
+              <button
+                key={template.key}
+                type="button"
+                onClick={() => createResume(template.key)}
+                disabled={creating}
+                className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xs transition hover:border-brand-500 hover:shadow-md"
+              >
+                <div className="bg-slate-100 p-4">
+                  <ResumeThumbnail
+                    content={{ ...SAMPLE_CONTENT, settings: { ...SAMPLE_CONTENT.settings, template: template.key } }}
+                    className="aspect-210/240 shadow-sm transition group-hover:-translate-y-0.5"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="text-sm font-semibold text-slate-900 group-hover:text-brand-700">{template.name}</h3>
+                  <p className="mt-1 text-xs text-slate-500">{template.description}</p>
+                </div>
+              </button>
+            ))}
           </div>
-        </footer>
+        </section>
       </main>
+
+      {exportContent && (
+        <div className="fixed top-0 -left-[10000px]" aria-hidden>
+          <ResumeDocument ref={exportRef} content={exportContent} />
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        title="Delete this resume?"
+        description={`“${toDelete?.title || "Untitled Resume"}” will be permanently deleted. This can't be undone.`}
+        confirmLabel="Delete"
+        busy={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </div>
   );
 }

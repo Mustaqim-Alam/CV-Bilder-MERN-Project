@@ -1,38 +1,44 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Suspense, lazy } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Toaster } from "sonner";
+import { FullPageSpinner } from "./Components/ui/Spinner";
 import Home from "./Pages/Home";
-import Login from "./Components/Login";
-import Signup from "./Components/Signup";
-import Dashboard from "./Pages/Dashboard";
-import GoogleCallback from "./Pages/GoogleCallback";
-import Editor from "./Pages/Editor/Editor";
-import Payment from "./Pages/Payment";
-
 import ProtectedRoute from "./routes/ProtectedRoutes";
 import PublicRoute from "./routes/PublicRoutes";
+
+// Route-level code splitting: the landing page stays light, the editor loads on demand.
+const Login = lazy(() => import("./Components/Login"));
+const Signup = lazy(() => import("./Components/Signup"));
+const GoogleCallback = lazy(() => import("./Pages/GoogleCallback"));
+const Dashboard = lazy(() => import("./Pages/Dashboard"));
+const Editor = lazy(() => import("./Pages/Editor/Editor"));
+const Payment = lazy(() => import("./Pages/Payment"));
+const NotFound = lazy(() => import("./Pages/NotFound"));
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-       
-        <Route path="/" element={<Home />} />
+      <Suspense fallback={<FullPageSpinner />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
 
-        
-        <Route element={<PublicRoute />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-        </Route>
+          <Route element={<PublicRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+          </Route>
 
-      
-        <Route path="/auth/google/callback" element={<GoogleCallback />} />
+          <Route path="/auth/google/callback" element={<GoogleCallback />} />
 
-        
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/editor/:id" element={<Editor />} />
-          <Route path="/payment" element={<Payment />} />
-        </Route>
-      </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/editor/:id" element={<Editor />} />
+            <Route path="/payment" element={<Payment />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+      <Toaster position="top-center" richColors closeButton />
     </BrowserRouter>
   );
 }

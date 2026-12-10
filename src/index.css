@@ -1,11 +1,78 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Brand palette: #1d3557 · #457b9d · #a8dadc · #f1faee · #e63946 */
+  --color-brand-50: #f1faee; /* honeydew: page backgrounds, soft tints */
+  --color-brand-100: #a8dadc; /* powder blue: soft fills, chips, glows */
+  --color-brand-500: #457b9d; /* steel blue: focus, hover borders, secondary */
+  --color-brand-600: #1d3557; /* navy: primary actions and text accents */
+  --color-brand-700: #14263f; /* darker navy (derived): primary hover */
+
+  --color-accent-50: #fdecee; /* light red tint (derived) */
+  --color-accent-100: #f9d0d4; /* (derived) */
+  --color-accent-500: #e63946; /* red: highlights, large text, decoration */
+  --color-accent-600: #d62839; /* (derived) passes WCAG AA with white text */
+  --color-accent-700: #b51f2f; /* (derived) hover */
+}
+
+::selection {
+  background: var(--color-brand-100);
+  color: var(--color-brand-600);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ---------- Resume page (screen + print) ---------- */
+.resume-page {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  color: #1f2937;
+  font-size: 9.5pt;
+  line-height: 1.42;
+  text-align: left;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08), 0 8px 24px rgb(15 23 42 / 0.08);
+}
+
+.resume-page > * {
+  min-height: inherit;
+}
+
+.resume-page .resume-entry {
+  break-inside: avoid;
+}
+
+.resume-page h2 {
+  break-after: avoid;
+}
+
 .hide-scrollbar {
   overflow-y: auto;
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .hide-scrollbar::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari, Opera */
+  display: none;
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
 }

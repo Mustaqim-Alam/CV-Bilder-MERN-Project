@@ -1,14 +1,9 @@
-// routes/PublicRoute.jsx
-import React from "react";
+import { useSelector } from "react-redux";
 import { Navigate, Outlet } from "react-router-dom";
+import { selectIsAuthenticated } from "../store/userSlice";
 
+/** Login / signup: signed-in users go straight to their dashboard. */
 export default function PublicRoute() {
-  const token = localStorage.getItem("cv_token");
-
-
-  if (token) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <Outlet />;
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
 }

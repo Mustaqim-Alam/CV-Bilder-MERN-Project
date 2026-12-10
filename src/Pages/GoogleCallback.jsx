@@ -1,43 +1,46 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { setUser } from "../../redux/userSlice.js";
 import { useNavigate } from "react-router-dom";
-import API from "../../api/axios.js";
+import { toast } from "sonner";
+import { FullPageSpinner } from "../Components/ui/Spinner";
+import api, { getErrorMessage } from "../lib/api";
+import { clearSession, saveSession } from "../lib/session";
+import { signIn } from "../store/userSlice";
 
 export default function GoogleCallback() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
+    let cancelled = false;
+    const token = new URLSearchParams(window.location.search).get("token");
 
     if (!token) {
-      navigate("/login");
+      toast.error("Google sign-in was cancelled or failed.");
+      navigate("/login", { replace: true });
       return;
     }
 
-    localStorage.setItem("cv_token", token);
-
-    // Fetch logged-in user
-    API.get("/auth/dashboard", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => {
-        const user = res.data.user;
-        localStorage.setItem("cv_user", JSON.stringify(user));
-        dispatch(setUser({ user, token }));
-        navigate("/dashboard");
+    // The interceptor reads the token from storage, so store it before the request.
+    saveSession({ token });
+    api
+      .get("/auth/dashboard")
+      .then(({ data }) => {
+        if (cancelled) return;
+        dispatch(signIn({ token, user: data.user }));
+        navigate("/dashboard", { replace: true }); // replace also drops ?token= from history
       })
-      .catch(() => {
-        navigate("/login");
+      .catch((error) => {
+        if (cancelled) return;
+        clearSession();
+        toast.error(getErrorMessage(error, "Google sign-in failed."));
+        navigate("/login", { replace: true });
       });
-  }, [
-    dispatch,
-    navigate
-  ]);
 
-  return <p className="text-center mt-20">Signing you in...</p>;
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch, navigate]);
+
+  return <FullPageSpinner label="Signing you in…" />;
 }

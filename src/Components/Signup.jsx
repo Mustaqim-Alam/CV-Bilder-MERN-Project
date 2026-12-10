@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import api, { getErrorMessage } from "../lib/api";
 import { signIn } from "../store/userSlice";
@@ -11,6 +11,7 @@ import { buttonClass, inputClass } from "./ui/styles";
 
 export default function Signup() {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const {
     register,
@@ -26,7 +27,7 @@ export default function Signup() {
       const user = data.user ?? { id: data.userId, username: payload.username, email: payload.email };
       dispatch(signIn({ token: data.token, user }));
       toast.success("Account created — let's build your resume.");
-      navigate("/dashboard", { replace: true });
+      navigate(location.state?.from || "/dashboard", { replace: true });
     } catch (error) {
       toast.error(getErrorMessage(error, "Couldn't create your account."));
     }
@@ -41,7 +42,7 @@ export default function Signup() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700">
+          <Link to="/login" state={location.state} className="font-semibold text-brand-600 hover:text-brand-700">
             Sign in
           </Link>
         </>

@@ -21,6 +21,7 @@ This repository is the **React frontend**. It talks to a Node.js / Express / Mon
 | **JSON import / export** | Import and export in the open [JSON Resume](https://jsonresume.org/schema) format, so your data is never locked in. |
 | **Guided editor** | Step-by-step forms with writing tips, collapsible entries, move up/down, "I currently work here", and tag inputs for tech stacks. |
 | **Responsive** | Side-by-side editor on desktop; Edit / Preview tabs on mobile. |
+| **No sign-up to start** | Anyone can build a resume at `/build`; it is kept in the browser. An account is only needed to download the PDF. After signing up, the draft moves into the account and the download continues. |
 | **Auth** | Email/password and Google OAuth. Expired sessions are detected centrally and the user is sent back to where they were after signing in again. |
 
 <p align="center">

@@ -1,13 +1,20 @@
+import { useLocation } from "react-router-dom";
 import { API_URL } from "../../lib/api";
+import { rememberReturnTo } from "../../lib/session";
 import { buttonClass } from "../ui/styles";
 
 export default function GoogleButton({ children = "Continue with Google" }) {
+  const from = useLocation().state?.from;
   return (
     <>
       <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
         <span className="h-px flex-1 bg-slate-200" /> OR <span className="h-px flex-1 bg-slate-200" />
       </div>
-      <a href={`${API_URL}/auth/google`} className={buttonClass({ variant: "secondary", className: "w-full py-2.5" })}>
+      <a
+        href={`${API_URL}/auth/google`}
+        onClick={() => rememberReturnTo(from)}
+        className={buttonClass({ variant: "secondary", className: "w-full py-2.5" })}
+      >
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
           <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />

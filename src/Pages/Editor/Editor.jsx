@@ -35,6 +35,7 @@ import { useAutosave } from "../../hooks/useAutosave";
 import { useHistory } from "../../hooks/useHistory";
 import { API_URL, getErrorMessage } from "../../lib/api";
 import { cvService } from "../../lib/cvService";
+import { guestDraft } from "../../lib/guestDraft";
 import { documentTitle, isContentEmpty, normalizeContent, resumeTitle, sectionHasData, uid } from "../../lib/resume";
 import { reviewResume } from "../../lib/review";
 import { scoreTone } from "../../lib/score";
@@ -64,13 +65,19 @@ function stepIsComplete(content, key) {
   return sectionHasData(content, key);
 }
 
-export default function Editor() {
+const loadGuestContent = () => normalizeContent(guestDraft.load());
+
+/**
+ * `guest`: no account yet. The resume is kept in this browser (see lib/guestDraft)
+ * and downloading asks the user to sign up first.
+ */
+export default function Editor({ guest = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [cv, setCv] = useState(null);
-  const history = useHistory();
+  const [cv, setCv] = useState(() => (guest ? {} : null));
+  const history = useHistory(guest ? loadGuestContent : null);
   const content = history.value;
   const resetHistory = history.reset;
   const [panel, setPanel] = useState(null); // null | "review" | "job"
@@ -82,6 +89,7 @@ export default function Editor() {
 
   // ---- load ----
   useEffect(() => {
+    if (guest) return; // already loaded from the browser
     let cancelled = false;
     cvService
       .get(id)
@@ -99,12 +107,15 @@ export default function Editor() {
     return () => {
       cancelled = true;
     };
-  }, [id, navigate, resetHistory]);
+  }, [guest, id, navigate, resetHistory]);
 
   // ---- autosave ----
   const save = useCallback(
-    (next) => cvService.update(id, { content: next, title: documentTitle(next), status: "draft" }),
-    [id]
+    (next) =>
+      guest
+        ? guestDraft.save(next)
+        : cvService.update(id, { content: next, title: documentTitle(next), status: "draft" }),
+    [guest, id]
   );
   const { status, schedule, flush, isDirty } = useAutosave(save);
 
@@ -149,9 +160,35 @@ export default function Editor() {
 
   // ---- export ----
   const printPreview = usePrintResume(previewRef, content);
-  // The preview isn't rendered while an uploaded file is shown, so there is nothing to print.
-  const print = () =>
-    previewRef.current ? printPreview() : toast.info("Start an editable version to download it as a PDF.");
+  const print = () => {
+    if (guest) {
+      // Downloading needs an account. The draft is kept, and after signing up
+      // Build.jsx moves it to the account and comes back here with ?download=1.
+      flush().catch(() => {});
+      toast.info("Create a free account to download your resume. Your work is saved.");
+      navigate("/signup", { state: { from: "/build?download=1" } });
+      return;
+    }
+    // The preview isn't rendered while an uploaded file is shown, so there is nothing to print.
+    if (!previewRef.current) {
+      toast.info("Start an editable version to download it as a PDF.");
+      return;
+    }
+    printPreview();
+  };
+
+  // Back from sign-up with ?download=1: open the PDF dialog once the resume has loaded.
+  const downloadRequested = !guest && searchParams.get("download") === "1";
+  const downloadedRef = useRef(false); // StrictMode runs effects twice; open the dialog once
+  const downloadAfterSignIn = useEffectEvent(() => {
+    if (downloadedRef.current) return;
+    downloadedRef.current = true;
+    setSearchParams({}, { replace: true }); // so a refresh doesn't open it again
+    print();
+  });
+  useEffect(() => {
+    if (content && downloadRequested) downloadAfterSignIn();
+  }, [content, downloadRequested]);
 
   const goToStep = (index) => {
     setStepIndex(index);
@@ -191,9 +228,9 @@ export default function Editor() {
     <div className="flex h-dvh flex-col bg-brand-50">
       {/* Header */}
       <header className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-6">
-        <Link to="/dashboard" className={buttonClass({ variant: "ghost", size: "sm", className: "-ml-2" })}>
+        <Link to={guest ? "/" : "/dashboard"} className={buttonClass({ variant: "ghost", size: "sm", className: "-ml-2" })}>
           <ArrowLeft className="h-4 w-4" />
-          <span className="hidden sm:inline">Dashboard</span>
+          <span className="hidden sm:inline">{guest ? "Home" : "Dashboard"}</span>
         </Link>
         <div className="h-6 w-px bg-slate-200" />
         <div className="min-w-0 flex-1">
@@ -206,7 +243,7 @@ export default function Editor() {
             onChange={(e) => update("settings", { ...content.settings, customTitle: e.target.value })}
             className="-ml-1 w-full max-w-xs truncate rounded px-1 text-sm font-semibold text-slate-900 placeholder:text-slate-900 hover:bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
           />
-          <SaveStatus status={status} onRetry={retrySave} />
+          <SaveStatus status={status} onRetry={retrySave} guest={guest} />
         </div>
 
         <div className="hidden items-center sm:flex">
@@ -387,7 +424,7 @@ function HeaderIconButton({ label, children, ...props }) {
   );
 }
 
-function SaveStatus({ status, onRetry }) {
+function SaveStatus({ status, onRetry, guest }) {
   if (status === "pending" || status === "saving") {
     return (
       <p className="flex items-center gap-1.5 text-xs text-slate-500" aria-live="polite">
@@ -407,7 +444,8 @@ function SaveStatus({ status, onRetry }) {
   }
   return (
     <p className="flex items-center gap-1.5 text-xs text-slate-500" aria-live="polite">
-      <Cloud className="h-3.5 w-3.5" /> {status === "saved" ? "All changes saved" : "Autosave on"}
+      <Cloud className="h-3.5 w-3.5" />{" "}
+      {guest ? "Saved in this browser" :status === "saved" ? "All changes saved" : "Autosave on"}
     </p>
   );
 }

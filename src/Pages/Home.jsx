@@ -32,7 +32,7 @@ export default function Home() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const primaryCta = isAuthenticated
     ? { to: "/dashboard", label: "Go to dashboard" }
-    : { to: "/signup", label: "Build my resume — free" };
+    : { to: "/build", label: "Build my resume — free" };
 
   return (
     <div className="min-h-dvh bg-white text-slate-900">
@@ -51,7 +51,7 @@ export default function Home() {
             ) : (
               <>
                 <Link to="/login" className={buttonClass({ variant: "ghost", size: "sm" })}>Sign in</Link>
-                <Link to="/signup" className={buttonClass({ variant: "accent", size: "sm" })}>Get started</Link>
+                <Link to="/build" className={buttonClass({ variant: "accent", size: "sm" })}>Get started</Link>
               </>
             )}
           </div>
@@ -65,7 +65,7 @@ export default function Home() {
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-24">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                <Check className="h-3.5 w-3.5" /> Free PDF export · No watermark
+                <Check className="h-3.5 w-3.5" /> No sign-up to start · Free PDF export
               </p>
               <h1 className="mt-6 text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 A resume that gets you <span className="text-accent-500">past the filter</span> and into the interview.
@@ -84,7 +84,7 @@ export default function Home() {
             </div>
 
             <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-              <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-linear-to-br from-brand-500/20 to-brand-100/40 blur-2xl" />
+              <div className="absolute -inset-6 -z-10 rounded-4xl bg-linear-to-br from-brand-500/20 to-brand-100/40 blur-2xl" />
               <div className="relative">
                 <ResumeThumbnail content={withTemplate("classic")} className="aspect-210/297 w-[85%] rounded-lg shadow-2xl ring-1 ring-slate-900/5" />
                 <div className="absolute top-[18%] right-0 w-[55%]">

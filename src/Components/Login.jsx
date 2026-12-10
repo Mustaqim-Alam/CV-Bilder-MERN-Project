@@ -36,7 +36,7 @@ export default function Login() {
       footer={
         <>
           New to CareerMaker?{" "}
-          <Link to="/signup" className="font-semibold text-brand-600 hover:text-brand-700">
+          <Link to="/signup" state={location.state} className="font-semibold text-brand-600 hover:text-brand-700">
             Create an account
           </Link>
         </>

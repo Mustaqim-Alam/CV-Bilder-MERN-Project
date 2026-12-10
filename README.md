@@ -15,6 +15,10 @@ This repository is the **React frontend**. It talks to a Node.js / Express / Mon
 | **ATS-friendly PDF export** | Export uses the browser's print engine, so the PDF contains real, selectable text (no screenshots or canvas) that applicant tracking systems can parse. The file is named after the user. |
 | **Debounced, ordered autosave** | Typing updates local state instantly; changes are saved 800 ms after the user stops. Saves run one at a time, so an older response can never overwrite newer text. Failed saves keep the change and offer a retry. |
 | **Drag-and-drop section order** | Reorder or hide sections with `@dnd-kit`. Keyboard reordering is supported too (Space + arrow keys). |
+| **Resume review** | A live 0–100 score with checks recruiters and ATS filters commonly flag (missing contact details, unquantified bullets, weak phrases), each linking to the step that fixes it. |
+| **Job match** | Paste a job description to see which skills and terms the resume is missing, and add missing skills in one click. Runs entirely in the browser. |
+| **Undo / redo** | Ctrl+Z / Ctrl+Shift+Z across the whole resume; quick bursts of typing are undone together. |
+| **JSON import / export** | Import and export in the open [JSON Resume](https://jsonresume.org/schema) format, so your data is never locked in. |
 | **Guided editor** | Step-by-step forms with writing tips, collapsible entries, move up/down, "I currently work here", and tag inputs for tech stacks. |
 | **Responsive** | Side-by-side editor on desktop; Edit / Preview tabs on mobile. |
 | **Auth** | Email/password and Google OAuth. Expired sessions are detected centrally and the user is sent back to where they were after signing in again. |
@@ -61,13 +65,13 @@ src/
 ├── Components/
 │   ├── auth/            # AuthLayout, PasswordInput, GoogleButton
 │   ├── resume/          # ResumeDocument (A4 page), ScaledPreview, thumbnails, print hook
-│   └── ui/              # Field, TagInput, ConfirmDialog, Logo, Spinner, style recipes
+│   └── ui/              # Field, TagInput, ConfirmDialog, Drawer, ScoreRing, Logo, Spinner, style recipes
 ├── Pages/
-│   ├── Editor/          # Editor page + one component per step
+│   ├── Editor/          # Editor page, one component per step, Review and Job match panels
 │   ├── Dashboard.jsx  Home.jsx  Payment.jsx  NotFound.jsx  GoogleCallback.jsx
 ├── templates/           # Classic, Modern, Minimal + shared section renderers
-├── hooks/               # useAutosave, useClickOutside
-├── lib/                 # api client, cvService, resume model helpers, session
+├── hooks/               # useAutosave, useHistory (undo/redo), useClickOutside
+├── lib/                 # api client, cvService, resume model, review, keywords, jsonResume, session
 ├── store/               # Redux Toolkit store + user slice
 └── routes/              # Protected / public route guards
 ```
@@ -91,18 +95,33 @@ Scripts: `npm run dev` · `npm run build` · `npm run preview` · `npm run lint`
 
 ### API contract used by the frontend
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/auth/register`, `/auth/login` | Returns `{ token, user }` |
-| `GET` | `/auth/google` → `/auth/google/callback?token=` | Google OAuth |
-| `GET` | `/auth/dashboard` | Current user |
-| `GET` / `POST` | `/cv` | List / create resumes |
-| `GET` / `PUT` / `DELETE` | `/cv/:id` | Read / save / delete a resume |
-| `POST` | `/payment/create-order`, `/payment/verify` | Razorpay (Pro) |
+The frontend needs an API that implements these endpoints. Every endpoint except register, login and Google
+expects `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Request body | Response |
+|---|---|---|---|
+| `POST` | `/auth/register` | `{ username, email, password, contact? }` | `{ token, user }` |
+| `POST` | `/auth/login` | `{ identifier, password }` (`identifier` is a username or an email) | `{ token, user }` |
+| `GET` | `/auth/dashboard` | | `{ user }` (the current user) |
+| `GET` | `/cv` | | `{ cvs: [{ _id, title, content, updatedAt }] }` (only the user's own) |
+| `POST` | `/cv` | `{ title, content, template }` | `{ cv }` |
+| `GET` | `/cv/:id` | | `{ cv }`; 404 if it isn't the user's |
+| `PUT` | `/cv/:id` | `{ title, content, status }` | `{ cv }` |
+| `DELETE` | `/cv/:id` | | any 2xx |
+| `GET` | `/auth/google` | | Optional. Google sign-in; on success redirect to `<frontend>/auth/google/callback?token=<jwt>` |
+| `POST` | `/payment/create-order`, `/payment/verify` | | Optional. Razorpay (Pro, not linked in the UI yet) |
+
+Rules the frontend relies on:
+
+- **Errors** are JSON `{ message }`; the message is shown to the user.
+- **401** means the token is missing, invalid or expired; the frontend signs the user out.
+- **`content`** is stored as-is (e.g. a Mongoose `Mixed` field). The frontend owns its shape.
+- **CORS** must allow the frontend origin with `credentials: true`.
+- **JSON body limit** should be at least `2mb` (Express defaults to 100 kB, too small for imported resumes).
 
 ## Roadmap
 
-- [ ] **ATS keyword match:** paste a job description and see which keywords are missing
+- [x] **ATS keyword match:** paste a job description and see which keywords are missing
 - [ ] **AI bullet rewriter:** turn duties into quantified achievements
 - [ ] **Public share links** with view counts
 - [ ] **Pro tier:** premium templates and AI features behind Razorpay

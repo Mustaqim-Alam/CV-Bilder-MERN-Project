@@ -36,13 +36,13 @@ Svelte|sveltekit
 jQuery
 Vite
 Webpack
-Node.js|node|nodejs|node js
+Node.js|=Node|nodejs|node js
 Express.js|=Express|expressjs|express.js
 NestJS|nest.js|nestjs
 Django
 Flask
 FastAPI
-Spring Boot|spring|springboot
+Spring Boot|springboot
 Laravel
 Ruby on Rails|=Rails
 .NET|dotnet|asp.net
@@ -66,7 +66,7 @@ RabbitMQ
 AWS|amazon web services
 Azure|microsoft azure
 GCP|google cloud|google cloud platform
-Docker|containers|containerization
+Docker|containerization
 Kubernetes|k8s
 Terraform
 Ansible
@@ -104,7 +104,7 @@ Generative AI|genai|gen ai
 Data analysis|data analytics
 Power BI|powerbi
 Tableau
-Excel|microsoft excel
+Excel|=Excel|microsoft excel
 Agile|scrum|kanban
 OOP|object-oriented programming|object oriented
 Data structures|algorithms|dsa

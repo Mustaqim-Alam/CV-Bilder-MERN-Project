@@ -148,7 +148,10 @@ export default function Editor() {
   const review = useMemo(() => (content ? reviewResume(content) : null), [content]);
 
   // ---- export ----
-  const print = usePrintResume(previewRef, content);
+  const printPreview = usePrintResume(previewRef, content);
+  // The preview isn't rendered while an uploaded file is shown, so there is nothing to print.
+  const print = () =>
+    previewRef.current ? printPreview() : toast.info("Start an editable version to download it as a PDF.");
 
   const goToStep = (index) => {
     setStepIndex(index);

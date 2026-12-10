@@ -1,4 +1,4 @@
-import { Copy, Download, FileText, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Braces, Copy, Download, FileText, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useClickOutside } from "../hooks/useClickOutside";
@@ -7,7 +7,7 @@ import { timeAgo } from "../lib/time";
 import { getTemplate } from "../templates";
 import ResumeThumbnail from "./resume/ResumeThumbnail";
 
-export default function ResumeCard({ cv, onDownload, onDuplicate, onDelete, busy = false }) {
+export default function ResumeCard({ cv, onDownload, onExportJson, onDuplicate, onDelete, busy = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const close = useCallback(() => setMenuOpen(false), []);
@@ -66,6 +66,9 @@ export default function ResumeCard({ cv, onDownload, onDuplicate, onDelete, busy
               </MenuLink>
               <MenuItem icon={Download} onClick={run(onDownload)}>
                 Download PDF
+              </MenuItem>
+              <MenuItem icon={Braces} onClick={run(onExportJson)}>
+                Export JSON
               </MenuItem>
               <MenuItem icon={Copy} onClick={run(onDuplicate)}>
                 Duplicate

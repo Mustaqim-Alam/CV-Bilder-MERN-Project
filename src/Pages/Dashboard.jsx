@@ -9,12 +9,11 @@ import ResumeDocument from "../Components/resume/ResumeDocument";
 import ResumeThumbnail from "../Components/resume/ResumeThumbnail";
 import { usePrintResume } from "../Components/resume/usePrintResume";
 import ConfirmDialog from "../Components/ui/ConfirmDialog";
-import { buttonClass } from "../Components/ui/styles";
+import { buttonClass, inputClass } from "../Components/ui/styles";
 import { getErrorMessage } from "../lib/api";
 import { cvService } from "../lib/cvService";
 import { downloadJson, parseResumeFile, toJsonResume } from "../lib/jsonResume";
 import { DEFAULT_SETTINGS, SAMPLE_CONTENT, documentTitle, fileNameFor, normalizeContent } from "../lib/resume";
-import { inputClass } from "../Components/ui/styles";
 import { selectUser } from "../store/userSlice";
 import { TEMPLATES } from "../templates";
 
@@ -170,10 +169,45 @@ export default function Dashboard() {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">My resumes</h1>
             <p className="mt-1 text-sm text-slate-500">Create one resume per type of role you're applying for.</p>
           </div>
-          <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass()}>
-            <Plus className="h-4 w-4" /> {creating ? "Creating…" : "New resume"}
-          </button>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={creating}
+              className={buttonClass({ variant: "secondary" })}
+              title="Import a JSON Resume or CareerMaker export"
+            >
+              <Upload className="h-4 w-4" /> Import
+            </button>
+            <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass()}>
+              <Plus className="h-4 w-4" /> {creating ? "Creating…" : "New resume"}
+            </button>
+          </div>
+          <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={importFile} hidden />
         </div>
+
+        {state === "ready" && cvs.length > 1 && (
+          <div className="mt-6 flex gap-3">
+            <label className="relative flex-1 sm:max-w-xs">
+              <span className="sr-only">Search resumes</span>
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search resumes"
+                className={`${inputClass} pl-9`}
+              />
+            </label>
+            <label>
+              <span className="sr-only">Sort by</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value)} className={`${inputClass} w-auto`}>
+                <option value="recent">Last edited</option>
+                <option value="name">Name</option>
+              </select>
+            </label>
+          </div>
+        )}
 
         <section className="mt-8" aria-busy={state === "loading"}>
           {state === "loading" && (
@@ -215,14 +249,21 @@ export default function Dashboard() {
             </div>
           )}
 
-          {state === "ready" && cvs.length > 0 && (
+          {state === "ready" && cvs.length > 0 && visibleCvs.length === 0 && (
+            <p className="rounded-xl bg-white px-6 py-10 text-center text-sm text-slate-500">
+              No resumes match “{query.trim()}”.
+            </p>
+          )}
+
+          {state === "ready" && visibleCvs.length > 0 && (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {cvs.map((cv) => (
+              {visibleCvs.map((cv) => (
                 <ResumeCard
                   key={cv._id}
                   cv={cv}
                   busy={busyId === cv._id}
                   onDownload={download(cv)}
+                  onExportJson={exportJson(cv)}
                   onDuplicate={duplicate(cv)}
                   onDelete={() => setToDelete(cv)}
                 />

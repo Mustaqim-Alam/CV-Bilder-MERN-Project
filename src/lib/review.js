@@ -16,8 +16,19 @@ const WEAK_PHRASES = [
 ];
 
 const HAS_NUMBER = /\d|%|\b(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|double[ds]?|tripled?|halved)\b/i;
-const FIRST_PERSON = /\b(I|me|my|I'm|I've)\b/;
+const FIRST_PERSON = /\b(I|I'm|I've|[Mm]e|[Mm]y)\b/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A link a browser can open: allowed scheme and a real-looking domain ("my site" or "localhost" fail). */
+function isValidLink(url) {
+  const href = safeHref(url);
+  if (!href || href.startsWith("mailto:")) return Boolean(href);
+  try {
+    return new URL(href).hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
 
 function check(list, { id, step, severity, passed, message, detail }) {
   list.push({ id, step, severity, passed: Boolean(passed), message, detail });
@@ -50,7 +61,7 @@ export function reviewResume(content) {
     ...Object.values(basic.socials || {}),
     ...projects.map((p) => p.link),
     ...filledItems(content.certificates).map((c) => c.link),
-  ].filter((url) => url?.trim() && !safeHref(url));
+  ].filter((url) => url?.trim() && !isValidLink(url));
   check(checks, {
     id: "links",
     step: "basic",

@@ -39,6 +39,7 @@ import { guestDraft } from "../../lib/guestDraft";
 import { documentTitle, isContentEmpty, normalizeContent, resumeTitle, sectionHasData, uid } from "../../lib/resume";
 import { reviewResume } from "../../lib/review";
 import { scoreTone } from "../../lib/score";
+import { TEMPLATES } from "../../templates";
 import JobMatchPanel from "./panels/JobMatchPanel";
 import ReviewPanel from "./panels/ReviewPanel";
 import CertificatesStep from "./steps/CertificatesStep";
@@ -65,7 +66,12 @@ function stepIsComplete(content, key) {
   return sectionHasData(content, key);
 }
 
-const loadGuestContent = () => normalizeContent(guestDraft.load());
+/** The browser draft, switched to `template` when one was picked on the home page (?template=modern). */
+function loadGuestContent(template) {
+  const content = normalizeContent(guestDraft.load());
+  if (TEMPLATES.some((t) => t.key === template)) content.settings.template = template;
+  return content;
+}
 
 /**
  * `guest`: no account yet. The resume is kept in this browser (see lib/guestDraft)
@@ -77,7 +83,7 @@ export default function Editor({ guest = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [cv, setCv] = useState(() => (guest ? {} : null));
-  const history = useHistory(guest ? loadGuestContent : null);
+  const history = useHistory(guest ? () => loadGuestContent(searchParams.get("template")) : null);
   const content = history.value;
   const resetHistory = history.reset;
   const [panel, setPanel] = useState(null); // null | "review" | "job"
@@ -190,6 +196,16 @@ export default function Editor({ guest = false }) {
     if (content && downloadRequested) downloadAfterSignIn();
   }, [content, downloadRequested]);
 
+  // A template picked on the home page (?template=…) was applied on load: save it
+  // and drop it from the URL, so a refresh can't undo a later template change.
+  const keepPickedTemplate = useEffectEvent(() => {
+    schedule(content);
+    setSearchParams({}, { replace: true });
+  });
+  useEffect(() => {
+    if (guest && searchParams.has("template")) keepPickedTemplate();
+  }, [guest, searchParams]);
+
   const goToStep = (index) => {
     setStepIndex(index);
     formScrollRef.current?.scrollTo({ top: 0 });
@@ -207,7 +223,7 @@ export default function Editor({ guest = false }) {
     const key = event.key.toLowerCase();
     if (key === "z" && !event.shiftKey) undo();
     else if ((key === "z" && event.shiftKey) || key === "y") redo();
-    else if (key === "s") retrySave();
+    else if (key === "s") isDirty ? retrySave() : toast.success("All changes saved", { id: "saved" });
     else if (key === "p") print();
     else return;
     event.preventDefault();

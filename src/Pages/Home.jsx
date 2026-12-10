@@ -128,18 +128,26 @@ export default function Home() {
             </div>
             <div className="mt-12 grid gap-8 sm:grid-cols-3">
               {TEMPLATES.map((template, i) => (
-                <figure key={template.key}>
-                  <div className="rounded-2xl bg-slate-100 p-5">
+                <Link
+                  key={template.key}
+                  // Signed-in users pick templates on their dashboard.
+                  to={isAuthenticated ? "/dashboard" : `/build?template=${template.key}`}
+                  className="group block"
+                >
+                  <div className="rounded-2xl bg-slate-100 p-5 transition group-hover:bg-brand-50">
                     <ResumeThumbnail
                       content={withTemplate(template.key, ACCENTS[i].value)}
-                      className="aspect-210/297 rounded shadow-lg"
+                      className="aspect-210/297 rounded shadow-lg transition group-hover:-translate-y-1"
                     />
                   </div>
-                  <figcaption className="mt-4">
-                    <p className="font-semibold">{template.name}</p>
+                  <div className="mt-4">
+                    <p className="flex items-center gap-1.5 font-semibold group-hover:text-brand-700">
+                      {template.name}
+                      <ArrowRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" />
+                    </p>
                     <p className="mt-1 text-sm text-slate-600">{template.description}</p>
-                  </figcaption>
-                </figure>
+                  </div>
+                </Link>
               ))}
             </div>
           </div>

@@ -6,7 +6,7 @@ import { FullPageSpinner } from "../Components/ui/Spinner";
 import { getErrorMessage } from "../lib/api";
 import { cvService } from "../lib/cvService";
 import { guestDraft } from "../lib/guestDraft";
-import { documentTitle, isContentEmpty, normalizeContent } from "../lib/resume";
+import { documentTitle } from "../lib/resume";
 import { selectIsAuthenticated } from "../store/userSlice";
 import Editor from "./Editor/Editor";
 
@@ -26,12 +26,12 @@ function ClaimDraft() {
     if (startedRef.current) return; // StrictMode runs effects twice; create only one resume
     startedRef.current = true;
 
-    const stored = guestDraft.load();
-    if (!stored || isContentEmpty(normalizeContent(stored))) {
+    if (!guestDraft.hasContent()) {
       guestDraft.clear();
       navigate("/dashboard", { replace: true });
       return;
     }
+    const stored = guestDraft.load();
     cvService
       .create({ title: documentTitle(stored), content: stored })
       .then((cv) => {

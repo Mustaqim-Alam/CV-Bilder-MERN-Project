@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import api, { getErrorMessage } from "../lib/api";
+import { afterSignInPath } from "../lib/guestDraft";
 import { signIn } from "../store/userSlice";
 import AuthLayout from "./auth/AuthLayout";
 import GoogleButton from "./auth/GoogleButton";
@@ -23,7 +24,7 @@ export default function Login() {
     try {
       const { data } = await api.post("/auth/login", { identifier: identifier.trim(), password });
       dispatch(signIn({ token: data.token, user: data.user }));
-      navigate(location.state?.from || "/dashboard", { replace: true });
+      navigate(location.state?.from || afterSignInPath(), { replace: true });
     } catch (error) {
       toast.error(getErrorMessage(error, "Sign-in failed. Check your details and try again."));
     }

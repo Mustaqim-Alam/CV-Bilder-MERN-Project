@@ -92,7 +92,7 @@ npm run dev
 | `VITE_API_URL` | Base URL of the Express API, e.g. `http://localhost:5000` |
 | `VITE_RAZORPAY_KEY_ID` | Razorpay public key (only needed for the Pro checkout) |
 
-Scripts: `npm run dev` · `npm run build` · `npm run preview` · `npm run lint`
+Scripts: `npm run dev` · `npm run build` · `npm run preview` · `npm run lint` · `npm test` (Vitest)
 
 ### API contract used by the frontend
 
@@ -126,5 +126,6 @@ Rules the frontend relies on:
 - [ ] **AI bullet rewriter:** turn duties into quantified achievements
 - [ ] **Public share links** with view counts
 - [ ] **Pro tier:** premium templates and AI features behind Razorpay
-- [ ] TypeScript, unit tests (Vitest + Testing Library), Playwright E2E, GitHub Actions CI
+- [x] Unit tests for the resume logic (Vitest) and GitHub Actions CI (lint, test, build)
+- [ ] TypeScript, component tests (Testing Library), Playwright E2E
 - [ ] httpOnly-cookie sessions with refresh tokens

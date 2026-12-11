@@ -21,7 +21,12 @@ describe("JSON Resume import / export", () => {
     expect(back.settings.template).toBe(SAMPLE_CONTENT.settings.template);
   });
 
-  it("accepts JSON Resume and CareerMaker files, and rejects anything else", () => {
+  it("reads design settings from exports made before the rename to Inkfolio", () => {
+    const old = { basics: { name: "A" }, meta: { careermaker: { settings: { template: "minimal" } } } };
+    expect(fromJsonResume(old).settings.template).toBe("minimal");
+  });
+
+  it("accepts JSON Resume and Inkfolio files, and rejects anything else", () => {
     expect(parseResumeFile(JSON.stringify({ basics: { name: "A" } })).basic.name).toBe("A");
     expect(parseResumeFile(JSON.stringify({ basic: { name: "B" } })).basic.name).toBe("B");
     expect(() => parseResumeFile("not json")).toThrow("valid JSON");

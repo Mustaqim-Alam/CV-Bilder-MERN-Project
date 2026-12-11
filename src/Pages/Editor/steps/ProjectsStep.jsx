@@ -14,7 +14,7 @@ export default function ProjectsStep({ value, onChange }) {
       summary={(p) => ({ title: p.title, subtitle: displayUrl(p.link) })}
       renderFields={(p, update) => (
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Project name" value={p.title} onChange={(v) => update({ title: v })} placeholder="CareerMaker" />
+          <TextField label="Project name" value={p.title} onChange={(v) => update({ title: v })} placeholder="Inkfolio" />
           <TextField label="Link" value={p.link} onChange={(v) => update({ link: v })} placeholder="github.com/you/project" />
           <TextAreaField
             label="What it does & your impact"

@@ -188,7 +188,7 @@ export default function Dashboard() {
               onClick={() => fileInputRef.current?.click()}
               disabled={creating}
               className={buttonClass({ variant: "secondary" })}
-              title="Import a JSON Resume or CareerMaker export"
+              title="Import a JSON Resume or Inkfolio export"
             >
               <Upload className="size-4" /> Import
             </button>

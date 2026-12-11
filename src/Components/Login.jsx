@@ -36,7 +36,7 @@ export default function Login() {
       subtitle="Sign in to continue building your resume."
       footer={
         <>
-          New to CareerMaker?{" "}
+          New to Inkfolio?{" "}
           <Link to="/signup" state={location.state} className="font-semibold text-brand-600 hover:text-brand-700">
             Create an account
           </Link>

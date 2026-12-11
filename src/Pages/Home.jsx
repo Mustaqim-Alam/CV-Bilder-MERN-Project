@@ -445,7 +445,7 @@ function Footer({ isAuthenticated }) {
       </div>
       <div className="border-t border-slate-200/70">
         <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-slate-500 sm:px-6">
-          © {new Date().getFullYear()} CareerMaker. Built with React, Node.js & MongoDB.
+          © {new Date().getFullYear()} Inkfolio. Built with React, Node.js & MongoDB.
         </p>
       </div>
     </footer>

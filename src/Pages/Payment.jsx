@@ -48,8 +48,8 @@ export default function Payment() {
           amount: data.order.amount,
           currency: data.order.currency || "INR",
           order_id: data.order.id,
-          name: "CareerMaker",
-          description: "CareerMaker Pro",
+          name: "Inkfolio",
+          description: "Inkfolio Pro",
           prefill: {
             name: user?.username || user?.name || "",
             email: user?.email || "",

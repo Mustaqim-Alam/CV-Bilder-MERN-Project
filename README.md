@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="public/logo.svg" width="72" height="72" alt="CareerMaker logo" />
-  <h1>CareerMaker</h1>
+  <img src="public/logo.svg" width="72" height="72" alt="Inkfolio logo" />
+  <h1>Inkfolio</h1>
   <p><strong>An ATS-friendly resume builder with a live A4 preview, resume score, job match and free PDF export.</strong></p>
 
   <p>
@@ -15,11 +15,11 @@
   <p><strong>Live demo:</strong> <em>coming soon</em></p>
 </div>
 
-![CareerMaker editor with live preview](docs/screenshots/editor.png)
+![Inkfolio editor with live preview](docs/screenshots/editor.png)
 
 ## About
 
-CareerMaker helps job seekers write a resume that both people and applicant tracking systems (ATS) can read.
+Inkfolio helps job seekers write a resume that both people and applicant tracking systems (ATS) can read.
 You fill in guided steps, watch an A4 preview update as you type, check a 0–100 resume score, compare the
 resume against a job description, and download a PDF with real, selectable text.
 

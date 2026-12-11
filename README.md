@@ -11,8 +11,7 @@
     <img src="https://img.shields.io/badge/Redux_Toolkit-2-764abc?logo=redux&logoColor=white" alt="Redux Toolkit" />
   </p>
 
-  <!-- Replace with your Vercel URL once it is live -->
-  <p><strong>Live demo:</strong> <em>coming soon</em></p>
+  <p><a href="https://inkfolio-psi.vercel.app"><strong>Live demo → inkfolio-psi.vercel.app</strong></a></p>
 </div>
 
 ![Inkfolio editor with live preview](docs/screenshots/editor.png)

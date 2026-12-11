@@ -56,7 +56,7 @@ export default function Payment() {
             contact: user?.contact || "",
           },
           notes: { cvId },
-          theme: { color: "#1d3557" },
+          theme: { color: "#583af3" }, // --color-brand-600 in src/index.css
           handler: async (response) => {
             try {
               await api.post("/payment/verify", { ...response, cvId });

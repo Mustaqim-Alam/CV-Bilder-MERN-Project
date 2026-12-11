@@ -7,13 +7,13 @@ export default function GoogleButton({ children = "Continue with Google" }) {
   const from = useLocation().state?.from;
   return (
     <>
-      <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" /> OR <span className="h-px flex-1 bg-slate-200" />
+      <div className="my-6 flex items-center gap-3 text-xs font-medium tracking-wider text-slate-400 uppercase">
+        <span className="h-px flex-1 bg-slate-200" /> or <span className="h-px flex-1 bg-slate-200" />
       </div>
       <a
         href={`${API_URL}/auth/google`}
         onClick={() => rememberReturnTo(from)}
-        className={buttonClass({ variant: "secondary", className: "w-full py-2.5" })}
+        className={buttonClass({ variant: "secondary", className: "w-full" })}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />

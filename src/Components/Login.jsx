@@ -8,7 +8,7 @@ import { signIn } from "../store/userSlice";
 import AuthLayout from "./auth/AuthLayout";
 import GoogleButton from "./auth/GoogleButton";
 import PasswordInput from "./auth/PasswordInput";
-import { buttonClass, inputClass } from "./ui/styles";
+import { buttonClass, inputClass, labelClass } from "./ui/styles";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ export default function Login() {
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <div>
-          <label htmlFor="identifier" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="identifier" className={labelClass}>
             Email or username
           </label>
           <input
@@ -55,11 +55,11 @@ export default function Login() {
             aria-invalid={errors.identifier ? true : undefined}
             {...register("identifier", { required: "Enter your email or username" })}
           />
-          {errors.identifier && <p className="mt-1 text-xs text-accent-600">{errors.identifier.message}</p>}
+          {errors.identifier && <p className="mt-1 text-xs text-danger-600">{errors.identifier.message}</p>}
         </div>
 
         <div>
-          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="password" className={labelClass}>
             Password
           </label>
           <PasswordInput
@@ -68,10 +68,10 @@ export default function Login() {
             invalid={Boolean(errors.password)}
             {...register("password", { required: "Enter your password" })}
           />
-          {errors.password && <p className="mt-1 text-xs text-accent-600">{errors.password.message}</p>}
+          {errors.password && <p className="mt-1 text-xs text-danger-600">{errors.password.message}</p>}
         </div>
 
-        <button type="submit" disabled={isSubmitting} className={buttonClass({ className: "w-full py-2.5" })}>
+        <button type="submit" disabled={isSubmitting} className={buttonClass({ className: "w-full" })}>
           {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
       </form>

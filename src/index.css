@@ -1,25 +1,57 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Geist", "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Italic serif for a word or two in large headings; it echoes the serif logo. */
+  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
 
-  /* Brand palette: #1d3557 · #457b9d · #a8dadc · #f1faee · #e63946 */
-  --color-brand-50: #f1faee; /* honeydew: page backgrounds, soft tints */
-  --color-brand-100: #a8dadc; /* powder blue: soft fills, chips, glows */
-  --color-brand-500: #457b9d; /* steel blue: focus, hover borders, secondary */
-  --color-brand-600: #1d3557; /* navy: primary actions and text accents */
-  --color-brand-700: #14263f; /* darker navy (derived): primary hover */
+  /* Iris: links, focus rings, highlights and the main call to action.
+     Everyday buttons and headings use ink (slate-950). */
+  --color-brand-50: oklch(0.965 0.018 280);
+  --color-brand-100: oklch(0.93 0.035 280);
+  --color-brand-200: oklch(0.87 0.066 280);
+  --color-brand-300: oklch(0.785 0.115 280);
+  --color-brand-400: oklch(0.675 0.18 280);
+  --color-brand-500: oklch(0.585 0.23 280);
+  --color-brand-600: oklch(0.515 0.255 280);
+  --color-brand-700: oklch(0.46 0.235 280);
+  --color-brand-800: oklch(0.4 0.19 280);
+  --color-brand-900: oklch(0.36 0.145 280);
+  --color-brand-950: oklch(0.26 0.09 280);
 
-  --color-accent-50: #fdecee; /* light red tint (derived) */
-  --color-accent-100: #f9d0d4; /* (derived) */
-  --color-accent-500: #e63946; /* red: highlights, large text, decoration */
-  --color-accent-600: #d62839; /* (derived) passes WCAG AA with white text */
-  --color-accent-700: #b51f2f; /* (derived) hover */
+  /* Errors and destructive actions (rose). */
+  --color-danger-50: oklch(0.969 0.015 12.4);
+  --color-danger-100: oklch(0.941 0.03 12.6);
+  --color-danger-500: oklch(0.645 0.246 16.4);
+  --color-danger-600: oklch(0.586 0.253 17.6);
+  --color-danger-700: oklch(0.514 0.222 16.9);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pop: pop 140ms ease-out;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
 }
 
 ::selection {
   background: var(--color-brand-100);
-  color: var(--color-brand-600);
+  color: var(--color-brand-900);
 }
 
 @layer base {
@@ -27,10 +59,30 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* Faint square grid for hero backgrounds. Set --grid-line to change its colour. */
+@utility bg-grid {
+  --grid: var(--grid-line, rgb(15 23 42 / 0.06));
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Dot canvas behind the live preview. */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(15 23 42 / 0.13) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 /* ---------- Resume page (screen + print) ---------- */

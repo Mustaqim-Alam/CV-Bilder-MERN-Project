@@ -8,7 +8,7 @@ import { signIn } from "../store/userSlice";
 import AuthLayout from "./auth/AuthLayout";
 import GoogleButton from "./auth/GoogleButton";
 import PasswordInput from "./auth/PasswordInput";
-import { buttonClass, inputClass } from "./ui/styles";
+import { buttonClass, inputClass, labelClass } from "./ui/styles";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -34,7 +34,7 @@ export default function Signup() {
     }
   };
 
-  const fieldError = (name) => errors[name] && <p className="mt-1 text-xs text-accent-600">{errors[name].message}</p>;
+  const fieldError = (name) => errors[name] && <p className="mt-1 text-xs text-danger-600">{errors[name].message}</p>;
 
   return (
     <AuthLayout
@@ -51,7 +51,7 @@ export default function Signup() {
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div>
-          <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="username" className={labelClass}>
             Username
           </label>
           <input
@@ -68,7 +68,7 @@ export default function Signup() {
         </div>
 
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="email" className={labelClass}>
             Email
           </label>
           <input
@@ -86,7 +86,7 @@ export default function Signup() {
         </div>
 
         <div>
-          <label htmlFor="contact" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="contact" className={labelClass}>
             Phone <span className="font-normal text-slate-400">(optional)</span>
           </label>
           <input
@@ -101,7 +101,7 @@ export default function Signup() {
         </div>
 
         <div>
-          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+          <label htmlFor="password" className={labelClass}>
             Password
           </label>
           <PasswordInput
@@ -116,7 +116,7 @@ export default function Signup() {
           {fieldError("password") || <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>}
         </div>
 
-        <button type="submit" disabled={isSubmitting} className={buttonClass({ className: "w-full py-2.5" })}>
+        <button type="submit" disabled={isSubmitting} className={buttonClass({ className: "w-full" })}>
           {isSubmitting ? "Creating account…" : "Create account"}
         </button>
       </form>

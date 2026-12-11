@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Cloud,
+  CloudCheck,
   Code,
   Download,
   ExternalLink,
@@ -92,6 +93,7 @@ export default function Editor({ guest = false }) {
   const [editingUpload, setEditingUpload] = useState(false);
   const previewRef = useRef(null);
   const formScrollRef = useRef(null);
+  const tabsRef = useRef(null);
 
   // ---- load ----
   useEffect(() => {
@@ -154,10 +156,13 @@ export default function Editor({ guest = false }) {
   const retrySave = () => flush().catch((error) => toast.error(getErrorMessage(error, "Still couldn't save.")));
 
   const addSkills = (names) => {
-    const existing = new Set(content.skills.map((s) => s.name?.trim().toLowerCase()));
+    // `content?.`: the React Compiler memoizes this function on `content.skills` and checks
+    // that value on every render, including while a saved resume is still loading (null).
+    const skills = content?.skills ?? [];
+    const existing = new Set(skills.map((s) => s.name?.trim().toLowerCase()));
     const added = names.filter((name) => !existing.has(name.toLowerCase()));
     if (!added.length) return;
-    update("skills", [...content.skills, ...added.map((name) => ({ id: uid(), name, level: "" }))]);
+    update("skills", [...skills, ...added.map((name) => ({ id: uid(), name, level: "" }))]);
     toast.success(added.length === 1 ? `Added “${added[0]}” to Skills` : `Added ${added.length} skills`);
   };
 
@@ -209,6 +214,8 @@ export default function Editor({ guest = false }) {
   const goToStep = (index) => {
     setStepIndex(index);
     formScrollRef.current?.scrollTo({ top: 0 });
+    // The tab bar scrolls sideways on narrow screens: keep the active tab in view.
+    tabsRef.current?.children[index]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   };
 
   const goToStepKey = (key) => {
@@ -239,16 +246,17 @@ export default function Editor({ guest = false }) {
   const step = STEPS[stepIndex];
   const StepComponent = step.component;
   const showUploadPanel = cv.source === "upload" && !editingUpload && isContentEmpty(content);
+  const tone = scoreTone(review.score);
 
   return (
-    <div className="flex h-dvh flex-col bg-brand-50">
+    <div className="flex h-dvh flex-col bg-slate-50">
       {/* Header */}
-      <header className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 sm:px-6">
-        <Link to={guest ? "/" : "/dashboard"} className={buttonClass({ variant: "ghost", size: "sm", className: "-ml-2" })}>
-          <ArrowLeft className="h-4 w-4" />
-          <span className="hidden sm:inline">{guest ? "Home" : "Dashboard"}</span>
+      <header className="relative z-10 flex shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/90 px-3 py-2 backdrop-blur-xl sm:gap-3 sm:px-4">
+        <Link to={guest ? "/" : "/dashboard"} className={buttonClass({ variant: "ghost", size: "sm", className: "px-2.5" })}>
+          <ArrowLeft className="size-4" />
+          <span className="max-sm:sr-only">{guest ? "Home" : "Dashboard"}</span>
         </Link>
-        <div className="h-6 w-px bg-slate-200" />
+        <div className="h-6 w-px bg-slate-200 max-sm:hidden" />
         <div className="min-w-0 flex-1">
           <h1 className="sr-only">{documentTitle(content, cv.title)}</h1>
           <input
@@ -257,103 +265,130 @@ export default function Editor({ guest = false }) {
             value={content.settings.customTitle ?? ""}
             placeholder={resumeTitle(content, cv.title)}
             onChange={(e) => update("settings", { ...content.settings, customTitle: e.target.value })}
-            className="-ml-1 w-full max-w-xs truncate rounded px-1 text-sm font-semibold text-slate-900 placeholder:text-slate-900 hover:bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
+            className="-ml-1.5 w-full max-w-xs truncate rounded-lg px-1.5 py-0.5 text-sm font-semibold text-slate-950 transition placeholder:text-slate-950 hover:bg-slate-100 focus:bg-white focus:ring-2 focus:ring-brand-500/30 focus:outline-none"
           />
           <SaveStatus status={status} onRetry={retrySave} guest={guest} />
         </div>
 
-        <div className="hidden items-center sm:flex">
+        <div className="hidden items-center rounded-full border border-slate-200 bg-white p-0.5 shadow-xs sm:flex">
           <HeaderIconButton label="Undo (Ctrl+Z)" onClick={undo} disabled={!history.canUndo}>
-            <Undo2 className="h-4 w-4" />
+            <Undo2 className="size-4" />
           </HeaderIconButton>
           <HeaderIconButton label="Redo (Ctrl+Shift+Z)" onClick={redo} disabled={!history.canRedo}>
-            <Redo2 className="h-4 w-4" />
+            <Redo2 className="size-4" />
           </HeaderIconButton>
         </div>
 
         <button
           type="button"
           onClick={() => setPanel("review")}
-          className={buttonClass({ variant: "secondary", size: "sm" })}
+          className={buttonClass({ variant: "secondary", size: "sm", className: "pr-1.5 max-sm:pl-2.5" })}
           title="Resume review"
         >
-          <Gauge className="h-4 w-4" />
-          <span className="hidden md:inline">Review</span>
-          <span className="rounded-full px-1.5 text-xs font-bold text-white" style={{ backgroundColor: scoreTone(review.score).color }}>
+          <Gauge className="size-4" />
+          <span className="max-md:sr-only">Review</span>
+          <span
+            className="rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
+            style={{ color: tone.text, backgroundColor: `color-mix(in oklab, ${tone.color} 18%, white)` }}
+          >
             {review.score}
           </span>
         </button>
         <button
           type="button"
           onClick={() => setPanel("job")}
-          className={buttonClass({ variant: "secondary", size: "sm" })}
+          className={buttonClass({ variant: "secondary", size: "sm", className: "max-sm:px-2.5" })}
           title="Match against a job description"
         >
-          <Target className="h-4 w-4" />
-          <span className="hidden md:inline">Job match</span>
+          <Target className="size-4" />
+          <span className="max-md:sr-only">Job match</span>
         </button>
-        <button type="button" onClick={print} className={buttonClass({ size: "sm" })} title="Download PDF (Ctrl+P)">
-          <Download className="h-4 w-4" />
+        <button
+          type="button"
+          onClick={print}
+          className={buttonClass({ variant: "brand", size: "sm", className: "max-sm:px-3" })}
+          title="Download PDF (Ctrl+P)"
+        >
+          <Download className="size-4" />
           <span className="hidden sm:inline">Download PDF</span>
           <span className="sm:hidden">PDF</span>
         </button>
       </header>
 
       {/* Mobile edit/preview switch */}
-      <div className="flex shrink-0 border-b border-slate-200 bg-white p-1.5 lg:hidden" role="tablist">
-        {["edit", "preview"].map((view) => (
-          <button
-            key={view}
-            type="button"
-            role="tab"
-            aria-selected={mobileView === view}
-            onClick={() => setMobileView(view)}
-            className={`flex-1 rounded-md py-1.5 text-sm font-medium capitalize transition ${
-              mobileView === view ? "bg-slate-900 text-white" : "text-slate-600"
-            }`}
-          >
-            {view}
-          </button>
-        ))}
+      <div className="shrink-0 border-b border-slate-200/80 bg-white px-3 py-2 lg:hidden">
+        <div className="flex rounded-full bg-slate-100 p-1" role="tablist">
+          {["edit", "preview"].map((view) => (
+            <button
+              key={view}
+              type="button"
+              role="tab"
+              aria-selected={mobileView === view}
+              onClick={() => setMobileView(view)}
+              className={`flex-1 rounded-full py-1.5 text-sm font-medium capitalize transition ${
+                mobileView === view ? "bg-white text-slate-950 shadow-sm ring-1 ring-slate-900/5" : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              {view}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1">
         {/* Form column */}
         <section
-          className={`${mobileView === "edit" ? "flex" : "hidden"} w-full flex-col border-r border-slate-200 bg-white lg:flex lg:w-[min(48%,680px)]`}
+          className={`${mobileView === "edit" ? "flex" : "hidden"} w-full flex-col border-r border-slate-200/80 bg-white lg:flex lg:w-[min(48%,680px)]`}
         >
           {showUploadPanel ? (
             <UploadedPanel fileUrl={cv.fileUrl} onStartEditing={() => setEditingUpload(true)} />
           ) : (
             <>
-              <nav className="hide-scrollbar flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 px-3 py-2" aria-label="Resume sections">
-                {STEPS.map((s, i) => {
-                  const Icon = s.icon;
-                  const active = i === stepIndex;
-                  const complete = stepIsComplete(content, s.key);
-                  return (
-                    <button
-                      key={s.key}
-                      type="button"
-                      onClick={() => goToStep(i)}
-                      aria-current={active ? "step" : undefined}
-                      className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                        active ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-100"
-                      }`}
-                    >
-                      {complete && !active ? <Check className="h-4 w-4 text-emerald-600" /> : <Icon className="h-4 w-4" />}
-                      {s.label}
-                    </button>
-                  );
-                })}
+              <nav
+                className="hide-scrollbar shrink-0 overflow-x-auto border-b border-slate-200/80 px-6 py-2.5 mask-[linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)]"
+                aria-label="Resume sections"
+              >
+                <div ref={tabsRef} className="flex w-max gap-1 rounded-full bg-slate-100 p-1">
+                  {STEPS.map((s, i) => {
+                    const Icon = s.icon;
+                    const active = i === stepIndex;
+                    const complete = stepIsComplete(content, s.key);
+                    return (
+                      <button
+                        key={s.key}
+                        type="button"
+                        onClick={() => goToStep(i)}
+                        aria-current={active ? "step" : undefined}
+                        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                          active ? "bg-white text-slate-950 shadow-sm ring-1 ring-slate-900/5" : "text-slate-500 hover:text-slate-900"
+                        }`}
+                      >
+                        {complete && !active ? (
+                          <Check className="size-4 text-emerald-600" />
+                        ) : (
+                          <Icon className={`size-4 ${active ? "text-brand-600" : ""}`} />
+                        )}
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </nav>
 
-              <div ref={formScrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-                <div className="mb-6">
-                  <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">
-                    Step {stepIndex + 1} of {STEPS.length}
-                  </p>
-                  <h2 className="mt-1 text-xl font-semibold text-slate-900">{step.title}</h2>
+              <div ref={formScrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-7 sm:px-8">
+                <div className="mb-7">
+                  <div className="flex items-center gap-3">
+                    <p className="shrink-0 text-xs font-semibold text-brand-600">
+                      Step {stepIndex + 1} of {STEPS.length}
+                    </p>
+                    <div aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-linear-to-r from-brand-500 to-fuchsia-500 transition-[width] duration-500"
+                        style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                  <h2 className="mt-4 text-2xl font-semibold tracking-tight text-slate-950">{step.title}</h2>
                   <p className="mt-1 text-sm text-slate-500">{step.description}</p>
                 </div>
                 <StepComponent
@@ -364,22 +399,22 @@ export default function Editor({ guest = false }) {
                 />
               </div>
 
-              <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:px-8">
+              <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/80 px-4 py-3 sm:px-8">
                 <button
                   type="button"
                   onClick={() => goToStep(stepIndex - 1)}
                   disabled={stepIndex === 0}
                   className={buttonClass({ variant: "secondary", size: "sm", className: "disabled:invisible" })}
                 >
-                  <ChevronLeft className="h-4 w-4" /> Back
+                  <ChevronLeft className="size-4" /> Back
                 </button>
                 {stepIndex < STEPS.length - 1 ? (
                   <button type="button" onClick={() => goToStep(stepIndex + 1)} className={buttonClass({ size: "sm" })}>
-                    Next: {STEPS[stepIndex + 1].label} <ChevronRight className="h-4 w-4" />
+                    Next: {STEPS[stepIndex + 1].label} <ChevronRight className="size-4" />
                   </button>
                 ) : (
-                  <button type="button" onClick={print} className={buttonClass({ size: "sm" })}>
-                    <Download className="h-4 w-4" /> Download PDF
+                  <button type="button" onClick={print} className={buttonClass({ variant: "brand", size: "sm" })}>
+                    <Download className="size-4" /> Download PDF
                   </button>
                 )}
               </footer>
@@ -389,11 +424,15 @@ export default function Editor({ guest = false }) {
 
         {/* Preview column */}
         <section
-          className={`${mobileView === "preview" ? "block" : "hidden"} min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:block`}
+          className={`${mobileView === "preview" ? "block" : "hidden"} min-w-0 flex-1 overflow-y-auto bg-slate-100 bg-dots px-4 py-8 sm:px-10 lg:block`}
           aria-label="Resume preview"
         >
           {showUploadPanel && cv.fileUrl ? (
-            <iframe src={`${API_URL}${cv.fileUrl}`} className="h-full min-h-[80vh] w-full rounded-lg border bg-white" title="Uploaded resume" />
+            <iframe
+              src={`${API_URL}${cv.fileUrl}`}
+              className="h-full min-h-[80vh] w-full rounded-2xl border border-slate-200 bg-white shadow-sm"
+              title="Uploaded resume"
+            />
           ) : (
             <ScaledPreview showPageBreaks className="mx-auto max-w-[820px]">
               <ResumeDocument ref={previewRef} content={content} />
@@ -432,7 +471,7 @@ function HeaderIconButton({ label, children, ...props }) {
       type="button"
       title={label}
       aria-label={label}
-      className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30"
+      className="rounded-full p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-950 disabled:pointer-events-none disabled:opacity-30"
       {...props}
     >
       {children}
@@ -444,24 +483,25 @@ function SaveStatus({ status, onRetry, guest }) {
   if (status === "pending" || status === "saving") {
     return (
       <p className="flex items-center gap-1.5 text-xs text-slate-500" aria-live="polite">
-        <Spinner className="h-3 w-3" label="Saving" /> Saving…
+        <Spinner className="size-3" label="Saving" /> Saving…
       </p>
     );
   }
   if (status === "error") {
     return (
-      <p className="flex items-center gap-1.5 text-xs text-accent-600" aria-live="assertive">
-        <AlertCircle className="h-3.5 w-3.5" /> Not saved.
+      <p className="flex items-center gap-1.5 text-xs text-danger-600" aria-live="assertive">
+        <AlertCircle className="size-3.5" /> Not saved.
         <button type="button" onClick={onRetry} className="font-semibold underline underline-offset-2">
           Retry
         </button>
       </p>
     );
   }
+  const saved = guest || status === "saved";
   return (
-    <p className="flex items-center gap-1.5 text-xs text-slate-500" aria-live="polite">
-      <Cloud className="h-3.5 w-3.5" />{" "}
-      {guest ? "Saved in this browser" :status === "saved" ? "All changes saved" : "Autosave on"}
+    <p className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500" aria-live="polite">
+      {saved ? <CloudCheck className="size-3.5 shrink-0 text-emerald-600" /> : <Cloud className="size-3.5 shrink-0" />}
+      <span className="truncate">{guest ? "Saved in this browser" : saved ? "All changes saved" : "Autosave on"}</span>
     </p>
   );
 }
@@ -469,10 +509,10 @@ function SaveStatus({ status, onRetry, guest }) {
 function UploadedPanel({ fileUrl, onStartEditing }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-8 py-16 text-center">
-      <span className="rounded-2xl bg-brand-50 p-4 text-brand-600">
-        <Upload className="h-8 w-8" />
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+        <Upload className="size-7" />
       </span>
-      <h2 className="mt-4 text-lg font-semibold text-slate-900">This resume was uploaded as a file</h2>
+      <h2 className="mt-5 text-lg font-semibold text-slate-950">This resume was uploaded as a file</h2>
       <p className="mt-2 max-w-sm text-sm text-slate-500">
         View the original, or start an editable version to use our templates and live preview.
       </p>

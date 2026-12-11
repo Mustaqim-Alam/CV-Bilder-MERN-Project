@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { inputClass } from "./styles";
+import { inputClass, labelClass } from "./styles";
 
 /** Label + control + hint/error. Pass a render function to get the generated id. */
 export function Field({ label, hint, error, className = "", children }) {
@@ -7,13 +7,13 @@ export function Field({ label, hint, error, className = "", children }) {
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
+        <label htmlFor={id} className={labelClass}>
           {label}
         </label>
       )}
       {children(id)}
       {error ? (
-        <p className="mt-1 text-xs text-accent-600" role="alert">
+        <p className="mt-1 text-xs text-danger-600" role="alert">
           {error}
         </p>
       ) : (

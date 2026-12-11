@@ -11,7 +11,7 @@ This repository is the **React frontend**. It talks to a Node.js / Express / Mon
 | | |
 |---|---|
 | **Live A4 preview** | The resume renders at real A4 size (210 × 297 mm), scaled to fit, with dashed guides where the PDF will break onto a new page. |
-| **3 templates, 6 accents, 2 fonts** | Classic, Modern (two-column) and Minimal. Switching is instant because content and design are stored separately. |
+| **3 templates, 7 accents, 2 fonts** | Classic, Modern (two-column) and Minimal. Switching is instant because content and design are stored separately. |
 | **ATS-friendly PDF export** | Export uses the browser's print engine, so the PDF contains real, selectable text (no screenshots or canvas) that applicant tracking systems can parse. The file is named after the user. |
 | **Debounced, ordered autosave** | Typing updates local state instantly; changes are saved 800 ms after the user stops. Saves run one at a time, so an older response can never overwrite newer text. Failed saves keep the change and offer a retry. |
 | **Drag-and-drop section order** | Reorder or hide sections with `@dnd-kit`. Keyboard reordering is supported too (Space + arrow keys). |
@@ -66,12 +66,12 @@ src/
 ├── Components/
 │   ├── auth/            # AuthLayout, PasswordInput, GoogleButton
 │   ├── resume/          # ResumeDocument (A4 page), ScaledPreview, thumbnails, print hook
-│   └── ui/              # Field, TagInput, ConfirmDialog, Drawer, ScoreRing, Logo, Spinner, style recipes
+│   └── ui/              # Field, TagInput, ConfirmDialog, Drawer, Menu, ScoreRing, Logo, Spinner, style recipes
 ├── Pages/
 │   ├── Editor/          # Editor page, one component per step, Review and Job match panels
 │   ├── Dashboard.jsx  Home.jsx  Payment.jsx  NotFound.jsx  GoogleCallback.jsx
 ├── templates/           # Classic, Modern, Minimal + shared section renderers
-├── hooks/               # useAutosave, useHistory (undo/redo), useClickOutside
+├── hooks/               # useAutosave, useHistory (undo/redo), useClickOutside, useDropdown, useScrolled
 ├── lib/                 # api client, cvService, resume model, review, keywords, jsonResume, session
 ├── store/               # Redux Toolkit store + user slice
 └── routes/              # Protected / public route guards

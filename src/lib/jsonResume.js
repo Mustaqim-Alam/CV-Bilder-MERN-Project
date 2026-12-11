@@ -78,7 +78,7 @@ export function toJsonResume(content) {
     certificates: c.certificates.map((cert) =>
       nonEmpty({ name: cert.name, issuer: cert.authority, date: toIsoDate(cert.year), url: cert.link })
     ),
-    meta: { canonical: "https://jsonresume.org/schema", version: "v1.0.0", careermaker: { settings: c.settings } },
+    meta: { canonical: "https://jsonresume.org/schema", version: "v1.0.0", inkfolio: { settings: c.settings } },
   };
 }
 
@@ -133,11 +133,12 @@ export function fromJsonResume(json) {
       year: fromIsoDate(c.date)?.slice(-4),
       link: c.url,
     })),
-    settings: json.meta?.careermaker?.settings,
+    // "careermaker" is the key older exports used, before the rename.
+    settings: (json.meta?.inkfolio ?? json.meta?.careermaker)?.settings,
   });
 }
 
-/** Accepts either JSON Resume or CareerMaker's own content shape. Throws on anything else. */
+/** Accepts either JSON Resume or Inkfolio's own content shape. Throws on anything else. */
 export function parseResumeFile(text) {
   let json;
   try {
@@ -149,7 +150,7 @@ export function parseResumeFile(text) {
     if (json.basics) return fromJsonResume(json);
     if (json.basic) return normalizeContent(json);
   }
-  throw new Error("Unrecognised format. Use a JSON Resume file or a CareerMaker export.");
+  throw new Error("Unrecognised format. Use a JSON Resume file or an Inkfolio export.");
 }
 
 export function downloadJson(data, fileName) {

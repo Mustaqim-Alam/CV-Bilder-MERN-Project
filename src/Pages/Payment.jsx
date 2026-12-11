@@ -48,15 +48,15 @@ export default function Payment() {
           amount: data.order.amount,
           currency: data.order.currency || "INR",
           order_id: data.order.id,
-          name: "CareerMaker",
-          description: "CareerMaker Pro",
+          name: "Inkfolio",
+          description: "Inkfolio Pro",
           prefill: {
             name: user?.username || user?.name || "",
             email: user?.email || "",
             contact: user?.contact || "",
           },
           notes: { cvId },
-          theme: { color: "#1d3557" },
+          theme: { color: "#583af3" }, // --color-brand-600 in src/index.css
           handler: async (response) => {
             try {
               await api.post("/payment/verify", { ...response, cvId });

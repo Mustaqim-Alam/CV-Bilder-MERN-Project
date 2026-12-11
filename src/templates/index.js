@@ -27,8 +27,8 @@ export function getTemplate(key) {
   return TEMPLATES.find((t) => t.key === key) ?? TEMPLATES[0];
 }
 
-// The first three are the brand palette; the rest are extra, print-safe options.
-// Resumes saved with an older accent keep it, since the hex value itself is stored.
+// Print-safe accent colours for resumes. Resumes saved with an older accent keep it,
+// since the hex value itself is stored.
 export const ACCENTS = [
   { name: "Navy", value: "#1d3557" },
   { name: "Steel blue", value: "#457b9d" },
@@ -36,6 +36,7 @@ export const ACCENTS = [
   { name: "Teal", value: "#0f766e" },
   { name: "Emerald", value: "#047857" },
   { name: "Slate", value: "#334155" },
+  { name: "Indigo", value: "#4338ca" },
 ];
 
 export const FONTS = {

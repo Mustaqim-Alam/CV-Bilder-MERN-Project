@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { FullPageSpinner } from "../Components/ui/Spinner";
 import api, { getErrorMessage } from "../lib/api";
-import { clearSession, saveSession } from "../lib/session";
+import { afterSignInPath } from "../lib/guestDraft";
+import { clearSession, saveSession, takeReturnTo } from "../lib/session";
 import { signIn } from "../store/userSlice";
 
 export default function GoogleCallback() {
@@ -28,7 +29,9 @@ export default function GoogleCallback() {
       .then(({ data }) => {
         if (cancelled) return;
         dispatch(signIn({ token, user: data.user }));
-        navigate("/dashboard", { replace: true }); // replace also drops ?token= from history
+        // e.g. back to /build?download=1 when sign-in started from "Download PDF".
+        // replace also drops ?token= from history.
+        navigate(takeReturnTo() || afterSignInPath(), { replace: true });
       })
       .catch((error) => {
         if (cancelled) return;

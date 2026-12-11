@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Inkfolio</title>
+  <!-- Ink + folio: a drop of ink on a page. -->
+  <defs>
+    <linearGradient id="inkfolio-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c5cff"/>
+      <stop offset="0.55" stop-color="#5a36f0"/>
+      <stop offset="1" stop-color="#3b1fb8"/>
+    </linearGradient>
+    <linearGradient id="inkfolio-shine" x1="32" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="inkfolio-ink" x1="24" y1="22" x2="38" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a2350"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#inkfolio-bg)"/>
+  <rect width="64" height="32" rx="16" fill="url(#inkfolio-shine)"/>
+  <!-- the page (folio) -->
+  <path d="M20 10h14.5L46 21.5V49a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#fff"/>
+  <path d="M34.5 10v7.5a4 4 0 0 0 4 4H46Z" fill="#cfc4ff"/>
+  <!-- the drop of ink -->
+  <path d="M31 22.5s-9.5 10.6-9.5 17.4a9.5 9.5 0 0 0 19 0c0-6.8-9.5-17.4-9.5-17.4Z" fill="url(#inkfolio-ink)"/>
+  <path d="M26.6 39.2c0-2 1-4.3 2.2-6.2" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+</svg>

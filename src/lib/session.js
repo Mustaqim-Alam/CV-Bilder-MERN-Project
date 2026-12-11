@@ -23,3 +23,17 @@ export function clearSession() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
+
+// Google sign-in leaves the app, so the page to come back to is kept for that one round trip.
+const RETURN_KEY = "cv_return_to";
+
+export function rememberReturnTo(path) {
+  if (path) sessionStorage.setItem(RETURN_KEY, path);
+}
+
+/** Reads and forgets the saved page. Only in-app paths, never another site. */
+export function takeReturnTo() {
+  const path = sessionStorage.getItem(RETURN_KEY);
+  sessionStorage.removeItem(RETURN_KEY);
+  return path?.startsWith("/") && !path.startsWith("//") ? path : null;
+}

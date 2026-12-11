@@ -1,4 +1,4 @@
-import { AlertCircle, FileText, Plus, RotateCw, Search, Upload } from "lucide-react";
+import { AlertCircle, ArrowUpRight, FileText, Plus, RotateCw, Search, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -16,6 +16,11 @@ import { downloadJson, parseResumeFile, toJsonResume } from "../lib/jsonResume";
 import { DEFAULT_SETTINGS, SAMPLE_CONTENT, documentTitle, fileNameFor, normalizeContent } from "../lib/resume";
 import { selectUser } from "../store/userSlice";
 import { TEMPLATES } from "../templates";
+
+const NAV_LINKS = [
+  { to: "/dashboard", label: "My resumes" },
+  { href: "#templates", label: "Templates" },
+];
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -159,49 +164,57 @@ export default function Dashboard() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-brand-50">
-      <Navbar />
+  const name = user?.username || user?.name;
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+  return (
+    <div className="relative isolate min-h-dvh bg-slate-50">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 overflow-hidden">
+        <div className="absolute inset-0 bg-grid mask-[linear-gradient(to_bottom,black,transparent)]" />
+        <div className="absolute -top-40 left-1/2 h-80 w-4xl -translate-x-1/2 rounded-full bg-linear-to-r from-brand-200/60 via-fuchsia-100/60 to-sky-100/60 blur-3xl" />
+      </div>
+
+      <Navbar links={NAV_LINKS} />
+
+      <main className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">My resumes</h1>
-            <p className="mt-1 text-sm text-slate-500">Create one resume per type of role you're applying for.</p>
+            <p className="text-sm font-medium text-brand-600">{name ? `Welcome back, ${name}` : "Welcome back"}</p>
+            <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">My resumes</h1>
+            <p className="mt-2 text-slate-500">Create one resume per type of role you're applying for.</p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-2.5">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={creating}
               className={buttonClass({ variant: "secondary" })}
-              title="Import a JSON Resume or CareerMaker export"
+              title="Import a JSON Resume or Inkfolio export"
             >
-              <Upload className="h-4 w-4" /> Import
+              <Upload className="size-4" /> Import
             </button>
-            <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass()}>
-              <Plus className="h-4 w-4" /> {creating ? "Creating…" : "New resume"}
+            <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass({ variant: "brand" })}>
+              <Plus className="size-4" /> {creating ? "Creating…" : "New resume"}
             </button>
           </div>
           <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={importFile} hidden />
         </div>
 
         {state === "ready" && cvs.length > 1 && (
-          <div className="mt-6 flex gap-3">
+          <div className="mt-8 flex gap-2.5">
             <label className="relative flex-1 sm:max-w-xs">
               <span className="sr-only">Search resumes</span>
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search resumes"
-                className={`${inputClass} pl-9`}
+                className={`${inputClass} rounded-full pl-10`}
               />
             </label>
             <label>
               <span className="sr-only">Sort by</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className={`${inputClass} w-auto`}>
+              <select value={sort} onChange={(e) => setSort(e.target.value)} className={`${inputClass} w-auto rounded-full pr-9`}>
                 <option value="recent">Last edited</option>
                 <option value="name">Name</option>
               </select>
@@ -211,13 +224,13 @@ export default function Dashboard() {
 
         <section className="mt-8" aria-busy={state === "loading"}>
           {state === "loading" && (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                  <div className="aspect-210/170 animate-pulse bg-slate-100" />
-                  <div className="space-y-2 p-4">
-                    <div className="h-3.5 w-2/3 animate-pulse rounded bg-slate-200" />
-                    <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
+                <div key={i} className="rounded-3xl border border-slate-200/80 bg-white p-2">
+                  <div className="aspect-210/150 animate-pulse rounded-2xl bg-slate-100" />
+                  <div className="space-y-2 px-2.5 pt-4 pb-3">
+                    <div className="h-3.5 w-2/3 animate-pulse rounded-full bg-slate-200" />
+                    <div className="h-3 w-1/3 animate-pulse rounded-full bg-slate-100" />
                   </div>
                 </div>
               ))}
@@ -225,38 +238,40 @@ export default function Dashboard() {
           )}
 
           {state === "error" && (
-            <div className="flex flex-col items-center rounded-xl border border-accent-100 bg-accent-50 px-6 py-10 text-center">
-              <AlertCircle className="h-8 w-8 text-accent-500" />
-              <p className="mt-3 font-medium text-brand-600">We couldn't load your resumes.</p>
-              <button type="button" onClick={retry} className={buttonClass({ variant: "secondary", className: "mt-4" })}>
-                <RotateCw className="h-4 w-4" /> Try again
+            <div className="flex flex-col items-center rounded-3xl border border-danger-100 bg-danger-50/60 px-6 py-12 text-center">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-danger-600 shadow-sm ring-1 ring-danger-100">
+                <AlertCircle className="size-6" />
+              </span>
+              <p className="mt-4 font-semibold text-slate-950">We couldn't load your resumes.</p>
+              <button type="button" onClick={retry} className={buttonClass({ variant: "secondary", className: "mt-5" })}>
+                <RotateCw className="size-4" /> Try again
               </button>
             </div>
           )}
 
           {state === "ready" && cvs.length === 0 && (
-            <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <span className="rounded-2xl bg-brand-50 p-4 text-brand-600">
-                <FileText className="h-8 w-8" />
+            <div className="flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-16 text-center">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-brand-500 to-fuchsia-500 text-white shadow-lg shadow-brand-600/25">
+                <FileText className="size-7" />
               </span>
-              <h2 className="mt-4 text-lg font-semibold text-slate-900">No resumes yet</h2>
-              <p className="mt-1 max-w-sm text-sm text-slate-500">
+              <h2 className="mt-5 text-lg font-semibold text-slate-950">No resumes yet</h2>
+              <p className="mt-1.5 max-w-sm text-sm text-slate-500">
                 Start from scratch or pick a template below. You can switch templates any time.
               </p>
-              <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass({ className: "mt-6" })}>
-                <Plus className="h-4 w-4" /> Create your first resume
+              <button type="button" onClick={() => createResume()} disabled={creating} className={buttonClass({ className: "mt-7" })}>
+                <Plus className="size-4" /> Create your first resume
               </button>
             </div>
           )}
 
           {state === "ready" && cvs.length > 0 && visibleCvs.length === 0 && (
-            <p className="rounded-xl bg-white px-6 py-10 text-center text-sm text-slate-500">
+            <p className="rounded-3xl border border-slate-200/80 bg-white px-6 py-12 text-center text-sm text-slate-500">
               No resumes match “{query.trim()}”.
             </p>
           )}
 
           {state === "ready" && visibleCvs.length > 0 && (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visibleCvs.map((cv) => (
                 <ResumeCard
                   key={cv._id}
@@ -272,27 +287,32 @@ export default function Dashboard() {
           )}
         </section>
 
-        <section className="mt-14">
-          <h2 className="text-lg font-semibold text-slate-900">Start from a template</h2>
-          <p className="mt-1 text-sm text-slate-500">All templates are ATS-friendly and export as text-based PDFs.</p>
-          <div className="mt-5 grid gap-5 sm:grid-cols-3">
+        <section id="templates" className="mt-20 scroll-mt-24">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-950">Start from a template</h2>
+          <p className="mt-1.5 text-sm text-slate-500">All templates are ATS-friendly and export as text-based PDFs.</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-3">
             {TEMPLATES.map((template) => (
               <button
                 key={template.key}
                 type="button"
                 onClick={() => createResume(template.key)}
                 disabled={creating}
-                className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xs transition hover:border-brand-500 hover:shadow-md"
+                className="group rounded-3xl border border-slate-200/80 bg-white p-2 text-left shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-xl hover:shadow-brand-900/10 disabled:opacity-60"
               >
-                <div className="bg-slate-100 p-4">
+                <div className="overflow-hidden rounded-2xl bg-linear-to-b from-slate-100 to-slate-50 px-6 pt-6">
                   <ResumeThumbnail
                     content={{ ...SAMPLE_CONTENT, settings: { ...SAMPLE_CONTENT.settings, template: template.key } }}
-                    className="aspect-210/240 shadow-sm transition group-hover:-translate-y-0.5"
+                    className="aspect-210/220 rounded-t-md shadow-md ring-1 ring-slate-900/5 transition duration-500 group-hover:-translate-y-1"
                   />
                 </div>
-                <div className="p-4">
-                  <h3 className="text-sm font-semibold text-slate-900 group-hover:text-brand-700">{template.name}</h3>
-                  <p className="mt-1 text-xs text-slate-500">{template.description}</p>
+                <div className="flex items-start justify-between gap-3 px-2.5 pt-3.5 pb-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-950">{template.name}</h3>
+                    <p className="mt-1 text-xs text-slate-500">{template.description}</p>
+                  </div>
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition group-hover:border-brand-600 group-hover:bg-brand-600 group-hover:text-white">
+                    <ArrowUpRight className="size-3.5" />
+                  </span>
                 </div>
               </button>
             ))}

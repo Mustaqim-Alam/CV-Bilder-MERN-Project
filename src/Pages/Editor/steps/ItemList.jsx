@@ -27,7 +27,7 @@ export default function ItemList({ items, onChange, newItem, addLabel, emptyText
   return (
     <div className="space-y-3">
       {items.length === 0 && (
-        <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-7 text-center text-sm text-slate-500">
           {emptyText}
         </p>
       )}
@@ -36,8 +36,13 @@ export default function ItemList({ items, onChange, newItem, addLabel, emptyText
         const { title, subtitle } = summary(item);
         const open = openIds.has(item.id);
         return (
-          <div key={item.id} className="rounded-xl border border-slate-200 bg-white shadow-xs">
-            <div className="flex items-center gap-2 px-4 py-3">
+          <div
+            key={item.id}
+            className={`rounded-2xl border bg-white shadow-xs transition ${
+              open ? "border-slate-300 shadow-md shadow-slate-900/5" : "border-slate-200/80 hover:border-slate-300"
+            }`}
+          >
+            <div className="flex items-center gap-2 py-3 pr-3 pl-4">
               <button
                 type="button"
                 onClick={() => toggle(item.id)}
@@ -46,7 +51,7 @@ export default function ItemList({ items, onChange, newItem, addLabel, emptyText
               >
                 <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${open ? "" : "-rotate-90"}`} />
                 <span className="min-w-0">
-                  <span className={`block truncate text-sm font-semibold ${title ? "text-slate-900" : "text-slate-400"}`}>
+                  <span className={`block truncate text-sm font-semibold ${title ? "text-slate-950" : "text-slate-400"}`}>
                     {title || "(Not specified)"}
                   </span>
                   {subtitle && <span className="block truncate text-xs text-slate-500">{subtitle}</span>}
@@ -76,7 +81,7 @@ export default function ItemList({ items, onChange, newItem, addLabel, emptyText
       <button
         type="button"
         onClick={add}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-3 text-sm font-medium text-slate-600 transition hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 py-3.5 text-sm font-medium text-slate-600 transition hover:border-brand-400 hover:bg-brand-50/60 hover:text-brand-700"
       >
         <Plus className="h-4 w-4" />
         {addLabel}
@@ -91,8 +96,8 @@ function IconButton({ label, danger, children, ...props }) {
       type="button"
       title={label}
       aria-label={label}
-      className={`rounded-md p-1.5 transition disabled:pointer-events-none disabled:opacity-30 ${
-        danger ? "hover:bg-accent-50 hover:text-accent-600" : "hover:bg-slate-100 hover:text-slate-700"
+      className={`rounded-full p-1.5 transition disabled:pointer-events-none disabled:opacity-30 ${
+        danger ? "hover:bg-danger-50 hover:text-danger-600" : "hover:bg-slate-100 hover:text-slate-700"
       }`}
       {...props}
     >

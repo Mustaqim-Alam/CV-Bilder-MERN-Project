@@ -9,7 +9,12 @@ const GROUP_MS = 1000;
  * of typing instead of one letter at a time.
  */
 export function useHistory(initial = null) {
-  const [state, setState] = useState({ past: [], present: initial, future: [] });
+  // `initial` may be a function, called once (like useState's lazy initialiser).
+  const [state, setState] = useState(() => ({
+    past: [],
+    present: typeof initial === "function" ? initial() : initial,
+    future: [],
+  }));
   const lastChangeRef = useRef(0);
 
   const reset = useCallback((value) => {

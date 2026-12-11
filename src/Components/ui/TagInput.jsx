@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { useId, useState } from "react";
-import { inputClass } from "./styles";
+import { inputClass, labelClass } from "./styles";
 
 /**
  * Chips input: type and press Enter or comma to add; Backspace on empty input removes the last chip.
@@ -32,18 +32,21 @@ export default function TagInput({ label, value = [], onChange, placeholder = "T
   return (
     <div>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
+        <label htmlFor={id} className={labelClass}>
           {label}
         </label>
       )}
       <div className={`${inputClass} flex flex-wrap items-center gap-1.5 py-1.5`}>
         {value.map((tag, i) => (
-          <span key={`${tag}-${i}`} className="inline-flex items-center gap-1 rounded-md bg-brand-50 py-0.5 pr-1 pl-2 text-xs font-medium text-brand-700">
+          <span
+            key={`${tag}-${i}`}
+            className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-0.5 pr-1 pl-2.5 text-xs font-medium text-brand-700 ring-1 ring-brand-100"
+          >
             {tag}
             <button
               type="button"
               onClick={() => onChange(value.filter((_, idx) => idx !== i))}
-              className="rounded p-0.5 hover:bg-brand-100"
+              className="rounded-full p-0.5 hover:bg-brand-100"
               aria-label={`Remove ${tag}`}
             >
               <X className="h-3 w-3" />

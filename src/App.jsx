@@ -12,6 +12,7 @@ const Signup = lazy(() => import("./Components/Signup"));
 const GoogleCallback = lazy(() => import("./Pages/GoogleCallback"));
 const Dashboard = lazy(() => import("./Pages/Dashboard"));
 const Editor = lazy(() => import("./Pages/Editor/Editor"));
+const Build = lazy(() => import("./Pages/Build"));
 const Payment = lazy(() => import("./Pages/Payment"));
 const NotFound = lazy(() => import("./Pages/NotFound"));
 
@@ -21,6 +22,8 @@ export default function App() {
       <Suspense fallback={<FullPageSpinner />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          {/* Open to everyone: build first, sign up only to download. */}
+          <Route path="/build" element={<Build />} />
 
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<Login />} />

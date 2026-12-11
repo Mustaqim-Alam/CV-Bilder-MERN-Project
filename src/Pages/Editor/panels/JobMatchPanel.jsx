@@ -25,19 +25,19 @@ export default function JobMatchPanel({ content, onJobDescriptionChange, onAddSk
       />
 
       {!result ? (
-        <p className="rounded-xl bg-brand-50 px-4 py-6 text-center text-sm text-slate-600">
+        <p className="rounded-2xl bg-brand-50/70 px-4 py-7 text-center text-sm text-slate-600 ring-1 ring-brand-100">
           Paste a job description to see which keywords your resume is missing.
         </p>
       ) : result.skills.length + result.otherTerms.length === 0 ? (
-        <p className="rounded-xl bg-brand-50 px-4 py-6 text-center text-sm text-slate-600">
+        <p className="rounded-2xl bg-brand-50/70 px-4 py-7 text-center text-sm text-slate-600 ring-1 ring-brand-100">
           We couldn't find recognisable skills in that text. Try pasting the full posting, including requirements.
         </p>
       ) : (
         <>
-          <div className="flex items-center gap-5 rounded-2xl border border-slate-200 p-5">
+          <div className="flex items-center gap-5 rounded-3xl border border-slate-200/80 bg-linear-to-br from-white to-slate-50 p-5 shadow-xs">
             <ScoreRing score={result.score} label="Keyword match" />
             <div>
-              <p className="text-lg font-semibold" style={{ color: scoreTone(result.score).color }}>
+              <p className="text-lg font-semibold" style={{ color: scoreTone(result.score).text }}>
                 {result.score}% keyword match
               </p>
               <p className="mt-1 text-sm text-slate-500">
@@ -72,7 +72,7 @@ export default function JobMatchPanel({ content, onJobDescriptionChange, onAddSk
                         type="button"
                         onClick={() => onAddSkills([skill.name])}
                         title="Add to Skills"
-                        className="inline-flex items-center gap-1 rounded-full border border-dashed border-accent-500 px-2.5 py-1 text-xs font-medium text-accent-600 hover:bg-accent-50"
+                        className="inline-flex items-center gap-1 rounded-full border border-dashed border-danger-500 px-2.5 py-1 text-xs font-medium text-danger-600 hover:bg-danger-50"
                       >
                         <Plus className="h-3.5 w-3.5" /> {skill.name}
                       </button>
@@ -92,7 +92,7 @@ export default function JobMatchPanel({ content, onJobDescriptionChange, onAddSk
                   <li
                     key={term.name}
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                      term.found ? "bg-brand-100 text-brand-600" : "bg-slate-100 text-slate-600"
+                      term.found ? "bg-brand-50 text-brand-700 ring-1 ring-brand-100" : "bg-slate-100 text-slate-600"
                     }`}
                   >
                     {term.found && <Check className="h-3.5 w-3.5" />} {term.name}

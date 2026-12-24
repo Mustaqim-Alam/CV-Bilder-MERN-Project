@@ -1,9 +1,10 @@
 import { TextAreaField, TextField } from "../../../Components/ui/Field";
 import TagInput from "../../../Components/ui/TagInput";
-import { dateRange } from "../../../lib/resume";
+import { appendLine, dateRange } from "../../../lib/resume";
 import ItemList from "./ItemList";
+import { BulletSuggestions } from "./Suggestions";
 
-export default function ExperienceStep({ value, onChange }) {
+export default function ExperienceStep({ value, content, onChange }) {
   return (
     <ItemList
       items={value}
@@ -53,6 +54,12 @@ export default function ExperienceStep({ value, onChange }) {
             className="sm:col-span-2"
             hint="One per line. Start with an action verb and add a number: “Cut page load time by 40% by…”"
             placeholder={"Built …\nImproved … by …%\nLed …"}
+          />
+          <BulletSuggestions
+            className="sm:col-span-2"
+            jobTitle={exp.role || content.basic.title}
+            text={exp.description}
+            onAdd={(line) => update({ description: appendLine(exp.description, line) })}
           />
           <div className="sm:col-span-2">
             <TagInput

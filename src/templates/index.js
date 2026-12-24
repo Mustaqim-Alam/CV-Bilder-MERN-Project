@@ -49,3 +49,10 @@ export const FONTS = {
     stack: "'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif",
   },
 };
+
+// Text size and line spacing. "compact" helps a resume fit on one page.
+export const DENSITIES = {
+  compact: { label: "Compact", fontSize: "9pt", lineHeight: 1.3 },
+  standard: { label: "Standard", fontSize: "9.5pt", lineHeight: 1.42 },
+  roomy: { label: "Roomy", fontSize: "10pt", lineHeight: 1.52 },
+};

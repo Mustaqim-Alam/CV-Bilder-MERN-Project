@@ -1,4 +1,5 @@
 import { TextAreaField, TextField } from "../../../Components/ui/Field";
+import { SummarySuggestions } from "./Suggestions";
 
 export default function PersonalStep({ value, onChange }) {
   const set = (key) => (v) => onChange({ ...value, [key]: v });
@@ -34,15 +35,18 @@ export default function PersonalStep({ value, onChange }) {
         />
       </fieldset>
 
-      <TextAreaField
-        label="Professional summary"
-        value={value.summary}
-        onChange={set("summary")}
-        rows={5}
-        maxLength={700}
-        hint="2–4 sentences: who you are, your strongest skills, and the impact you've had."
-        placeholder="Full-stack developer with 3 years of experience building React and Node.js apps…"
-      />
+      <div className="space-y-3">
+        <TextAreaField
+          label="Professional summary"
+          value={value.summary}
+          onChange={set("summary")}
+          rows={5}
+          maxLength={700}
+          hint="2–4 sentences: who you are, your strongest skills, and the impact you've had."
+          placeholder="Full-stack developer with 3 years of experience building React and Node.js apps…"
+        />
+        <SummarySuggestions headline={value.title} summary={value.summary} onUse={set("summary")} />
+      </div>
     </div>
   );
 }

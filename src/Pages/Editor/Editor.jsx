@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  CircleCheck,
   Cloud,
   CloudCheck,
   Code,
@@ -56,9 +57,9 @@ const STEPS = [
   { key: "experience", label: "Experience", icon: Briefcase, title: "Work experience", description: "Most recent first. Show achievements, not just duties.", component: ExperienceStep },
   { key: "education", label: "Education", icon: GraduationCap, title: "Education", description: "Degrees, diplomas and relevant schooling.", component: EducationStep },
   { key: "projects", label: "Projects", icon: FolderKanban, title: "Projects", description: "Side projects, open source, or notable work projects.", component: ProjectsStep },
-  { key: "skills", label: "Skills", icon: Code, title: "Skills", description: "The tools and abilities this role asks for.", component: SkillsStep },
-  { key: "certificates", label: "Certifications", icon: Award, title: "Certifications", description: "Licences, certifications and courses.", component: CertificatesStep },
-  { key: "settings", label: "Design", icon: Palette, title: "Design", description: "Pick a template, colour, font and section order.", component: DesignStep },
+  { key: "skills", label: "Skills", icon: Code, title: "Skills & languages", description: "The tools and abilities this role asks for.", component: SkillsStep },
+  { key: "certificates", label: "Certifications", icon: Award, title: "Certifications & awards", description: "Licences, courses, and awards that prove your results.", component: CertificatesStep },
+  { key: "settings", label: "Design", icon: Palette, title: "Design", description: "Pick a template, colour, font, spacing and section order.", component: DesignStep },
 ];
 
 function stepIsComplete(content, key) {
@@ -91,6 +92,7 @@ export default function Editor({ guest = false }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [mobileView, setMobileView] = useState(searchParams.get("preview") ? "preview" : "edit");
   const [editingUpload, setEditingUpload] = useState(false);
+  const [pageCount, setPageCount] = useState(1);
   const previewRef = useRef(null);
   const formScrollRef = useRef(null);
   const tabsRef = useRef(null);
@@ -396,6 +398,7 @@ export default function Editor({ guest = false }) {
                   value={content[step.key]}
                   content={content}
                   onChange={(value) => update(step.key, value)}
+                  onUpdate={update}
                 />
               </div>
 
@@ -434,9 +437,16 @@ export default function Editor({ guest = false }) {
               title="Uploaded resume"
             />
           ) : (
-            <ScaledPreview showPageBreaks className="mx-auto max-w-[820px]">
-              <ResumeDocument ref={previewRef} content={content} />
-            </ScaledPreview>
+            <>
+              <PageCount
+                count={pageCount}
+                compact={content.settings.density === "compact"}
+                onCompact={() => update("settings", { ...content.settings, density: "compact" })}
+              />
+              <ScaledPreview showPageBreaks onPageCountChange={setPageCount} className="mx-auto max-w-[820px]">
+                <ResumeDocument ref={previewRef} content={content} />
+              </ScaledPreview>
+            </>
           )}
         </section>
       </div>
@@ -461,6 +471,36 @@ export default function Editor({ guest = false }) {
           onAddSkills={addSkills}
         />
       </Drawer>
+    </div>
+  );
+}
+
+/** "Fits on 1 page", or the page count with a one-click way to fit more on a page. */
+function PageCount({ count, compact, onCompact }) {
+  return (
+    <div className="mx-auto mb-3 flex max-w-[820px] justify-center" aria-live="polite">
+      {count <= 1 ? (
+        <p className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">
+          <CircleCheck className="size-3.5" /> Fits on 1 page
+        </p>
+      ) : (
+        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-amber-50 py-1 pr-1.5 pl-3 text-xs font-medium text-amber-800 ring-1 ring-amber-100">
+          <span className="flex items-center gap-1.5">
+            <FileText className="size-3.5" /> {count} pages
+          </span>
+          {compact ? (
+            <span className="pr-1.5 font-normal text-amber-700">Trim older or less relevant points to fit on one.</span>
+          ) : (
+            <button
+              type="button"
+              onClick={onCompact}
+              className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-amber-900 shadow-xs ring-1 ring-amber-200 transition hover:bg-amber-100"
+            >
+              Use compact spacing
+            </button>
+          )}
+        </p>
+      )}
     </div>
   );
 }

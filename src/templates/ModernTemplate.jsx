@@ -1,7 +1,7 @@
 import { SECTIONS, contactItems, visibleSections } from "../lib/resume";
 import { ContactLink, SectionBody } from "./parts";
 
-const SIDEBAR_SECTIONS = ["skills", "education", "certificates"];
+const SIDEBAR_SECTIONS = ["skills", "languages", "education", "certificates"];
 
 function SidebarHeading({ children }) {
   return <h2 className="mb-[1.5mm] text-[9pt] font-bold uppercase tracking-[0.14em] text-(--accent)">{children}</h2>;

@@ -34,6 +34,10 @@ This repository is the **React frontend**. It talks to a Node.js / Express / Mon
 |---|---|
 | **Live A4 preview** | The resume renders at real A4 size (210 × 297 mm), scaled to fit, with dashed guides where the PDF will break onto a new page. |
 | **3 templates, 7 accents, 2 fonts** | Classic, Modern (two-column) and Minimal. Switching is instant because content and design are stored separately. |
+| **Writing help** | Example bullet points and summaries for 13 roles, from developers to teachers and sales. Gaps to fill in are highlighted, and the review flags any left in the resume. |
+| **Fit to one page** | A live page count on the preview, and Compact / Standard / Roomy text spacing with a one-click "Use compact spacing". |
+| **Languages and awards** | Optional sections for spoken languages (with level) and awards, included in every template, the JSON export and job match. |
+| **Plain-text copy** | Copy the whole resume as plain text for job portals that ask you to paste it into a form. |
 | **ATS-friendly PDF export** | Export uses the browser's print engine, so the PDF contains real, selectable text (no screenshots or canvas) that applicant tracking systems can parse. The file is named after the user. |
 | **Resume review** | A live 0–100 score with checks recruiters and ATS filters commonly flag (missing contact details, unquantified bullets, weak phrases), each linking to the step that fixes it. |
 | **Job match** | Paste a job description to see which skills and terms the resume is missing, and add missing skills in one click. Runs entirely in the browser. |

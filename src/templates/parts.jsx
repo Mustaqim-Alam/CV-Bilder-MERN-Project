@@ -163,6 +163,45 @@ export function SectionBody({ sectionKey, content, compact = false, skillsStyle 
         </ul>
       );
 
+    case "languages": {
+      const languages = filledItems(content.languages).filter((l) => l.name?.trim());
+      if (skillsStyle === "list") {
+        return (
+          <ul className="space-y-[1mm]">
+            {languages.map((language) => (
+              <li key={language.id} className="flex items-baseline justify-between gap-[2mm]">
+                <span className="text-gray-800">{language.name}</span>
+                {language.level && <span className="text-[8pt] text-gray-500">{language.level}</span>}
+              </li>
+            ))}
+          </ul>
+        );
+      }
+      return (
+        <p className="text-gray-700">
+          {languages.map((l) => (l.level ? `${l.name} (${l.level})` : l.name)).join(" · ")}
+        </p>
+      );
+    }
+
+    case "awards":
+      return (
+        <ul className="space-y-[1.5mm]">
+          {filledItems(content.awards).map((award) => (
+            <li key={award.id} className="resume-entry">
+              <span className="font-semibold text-gray-900">{award.title || "Award"}</span>
+              {(award.issuer || award.year) && (
+                <span className="text-gray-600">
+                  {compact ? <br /> : " — "}
+                  {join(award.issuer, award.year)}
+                </span>
+              )}
+              {award.description?.trim() && <p className="text-gray-700">{award.description}</p>}
+            </li>
+          ))}
+        </ul>
+      );
+
     default:
       return null;
   }

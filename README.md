@@ -41,7 +41,7 @@ This repository is the **React frontend**. It talks to a Node.js / Express / Mon
 | **ATS-friendly PDF export** | Export uses the browser's print engine, so the PDF contains real, selectable text (no screenshots or canvas) that applicant tracking systems can parse. The file is named after the user. |
 | **Resume review** | A live 0–100 score with checks recruiters and ATS filters commonly flag (missing contact details, unquantified bullets, weak phrases), each linking to the step that fixes it. |
 | **Job match** | Paste a job description to see which skills and terms the resume is missing, and add missing skills in one click. Runs entirely in the browser. |
-| **No sign-up to start** | Build a resume at `/build`; it is kept in the browser. After signing up, the draft moves into the account and the download continues. |
+| **No sign-up to start** | Build as many resumes as you like at `/build`, each saved in the browser, and duplicate one to tailor it for another role. After signing up, they all move into the account and the download continues. |
 | **Debounced, ordered autosave** | Changes are saved 800 ms after the user stops typing. Saves run one at a time, so an older response can never overwrite newer text. Failed saves keep the change and offer a retry. |
 | **Drag-and-drop section order** | Reorder or hide sections with `@dnd-kit`, including keyboard reordering (Space + arrow keys). |
 | **Undo / redo** | Ctrl+Z / Ctrl+Shift+Z across the whole resume; quick bursts of typing are undone together. |

@@ -1,49 +1,90 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { FullPageSpinner } from "../Components/ui/Spinner";
 import { getErrorMessage } from "../lib/api";
 import { cvService } from "../lib/cvService";
-import { guestDraft } from "../lib/guestDraft";
-import { documentTitle } from "../lib/resume";
+import { localCvService, localResumes } from "../lib/localResumes";
+import { DEFAULT_SETTINGS } from "../lib/resume";
 import { selectIsAuthenticated } from "../store/userSlice";
+import { TEMPLATES } from "../templates";
+import Dashboard from "./Dashboard";
 import Editor from "./Editor/Editor";
 
-/** Build a resume without an account. Signing in is only needed to download it. */
+/**
+ * Build resumes without an account. They are saved in this browser, and signing in
+ * is only needed to download one.
+ *   /build      the list of resumes in this browser
+ *   /build/:id  one of them, in the editor
+ */
 export default function Build() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  return isAuthenticated ? <ClaimDraft /> : <Editor guest />;
+  const { id } = useParams();
+  if (isAuthenticated) return <ClaimDrafts />;
+  return id ? <Editor key={id} guest /> : <GuestLibrary />;
 }
 
-/** After sign-in: copy the browser draft into the account, then open it in the normal editor. */
-function ClaimDraft() {
+/**
+ * The guest's resumes. A first visit, or a template picked on the home page
+ * (?template=modern), goes straight to a new resume instead.
+ */
+function GuestLibrary() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const template = searchParams.get("template");
+  const startNew = TEMPLATES.some((t) => t.key === template) || localResumes.all().length === 0;
+  const [failed, setFailed] = useState(false);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    if (!startNew || startedRef.current) return; // StrictMode runs effects twice; create only one resume
+    startedRef.current = true;
+    localCvService
+      .create({ content: { basic: {}, settings: { ...DEFAULT_SETTINGS, template: template || DEFAULT_SETTINGS.template } } })
+      .then((cv) => navigate(`/build/${cv._id}`, { replace: true }))
+      .catch(() => {
+        // e.g. storage is full or blocked (private mode in some browsers)
+        toast.error("Your browser won't let us save here. Try another browser, or sign up to save online.");
+        setFailed(true);
+      });
+  }, [startNew, template, navigate]);
+
+  if (startNew && !failed) return <FullPageSpinner label="Starting your resume…" />;
+  return <Dashboard guest />;
+}
+
+/**
+ * After sign-in: move the resumes made in this browser into the account, then open
+ * the one the user was working on (or the dashboard when there were several).
+ */
+function ClaimDrafts() {
+  const navigate = useNavigate();
+  const { id } = useParams();
   const { search } = useLocation(); // keeps ?download=1 so the editor opens the PDF dialog
   const startedRef = useRef(false);
 
   useEffect(() => {
-    if (startedRef.current) return; // StrictMode runs effects twice; create only one resume
+    if (startedRef.current) return; // StrictMode runs effects twice; copy each resume once
     startedRef.current = true;
 
-    if (!guestDraft.hasContent()) {
-      guestDraft.clear();
+    const drafts = localResumes.withContent();
+    (async () => {
+      let opened = null;
+      for (const draft of drafts) {
+        const cv = await cvService.create({ title: draft.title, content: draft.content });
+        localResumes.remove(draft._id); // one at a time, so a failure halfway never copies twice
+        if (draft._id === id || drafts.length === 1) opened = cv._id;
+      }
+      localResumes.clear(); // what's left was never written in
+      if (drafts.length > 1) toast.success(`Moved ${drafts.length} resumes to your account`);
+      navigate(opened ? `/editor/${opened}${search}` : "/dashboard", { replace: true });
+    })().catch((error) => {
+      // Resumes not yet copied stay in the browser, so nothing is lost; /build will try again.
+      toast.error(getErrorMessage(error, "Couldn't save your resumes to your account."));
       navigate("/dashboard", { replace: true });
-      return;
-    }
-    const stored = guestDraft.load();
-    cvService
-      .create({ title: documentTitle(stored), content: stored })
-      .then((cv) => {
-        guestDraft.clear();
-        navigate(`/editor/${cv._id}${search}`, { replace: true });
-      })
-      .catch((error) => {
-        // The draft stays in the browser, so nothing is lost; /build will try again.
-        toast.error(getErrorMessage(error, "Couldn't save your resume to your account."));
-        navigate("/dashboard", { replace: true });
-      });
-  }, [navigate, search]);
+    });
+  }, [id, navigate, search]);
 
-  return <FullPageSpinner label="Saving your resume to your account…" />;
+  return <FullPageSpinner label="Saving your resumes to your account…" />;
 }

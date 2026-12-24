@@ -8,13 +8,12 @@ import { getTemplate } from "../templates";
 import ResumeThumbnail from "./resume/ResumeThumbnail";
 import { MenuDivider, MenuItem, MenuLink, MenuPanel } from "./ui/Menu";
 
-export default function ResumeCard({ cv, onDownload, onExportJson, onDuplicate, onDelete, busy = false }) {
+export default function ResumeCard({ cv, editUrl, onDownload, onExportJson, onDuplicate, onDelete, busy = false }) {
   const menuRef = useRef(null);
   const menu = useDropdown(menuRef);
 
   // The list endpoint may or may not include content; fall back to an icon if it doesn't.
   const content = cv.content && Object.keys(cv.content).length ? normalizeContent(cv.content) : null;
-  const editUrl = `/editor/${cv._id}`;
 
   const run = (action) => () => {
     menu.close();

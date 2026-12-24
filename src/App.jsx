@@ -24,6 +24,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           {/* Open to everyone: build first, sign up only to download. */}
           <Route path="/build" element={<Build />} />
+          <Route path="/build/:id" element={<Build />} />
 
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<Login />} />

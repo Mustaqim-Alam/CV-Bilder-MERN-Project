@@ -37,11 +37,10 @@ import { useAutosave } from "../../hooks/useAutosave";
 import { useHistory } from "../../hooks/useHistory";
 import { API_URL, getErrorMessage } from "../../lib/api";
 import { cvService } from "../../lib/cvService";
-import { guestDraft } from "../../lib/guestDraft";
+import { localCvService } from "../../lib/localResumes";
 import { documentTitle, isContentEmpty, normalizeContent, resumeTitle, sectionHasData, uid } from "../../lib/resume";
 import { reviewResume } from "../../lib/review";
 import { scoreTone } from "../../lib/score";
-import { TEMPLATES } from "../../templates";
 import JobMatchPanel from "./panels/JobMatchPanel";
 import ReviewPanel from "./panels/ReviewPanel";
 import CertificatesStep from "./steps/CertificatesStep";
@@ -68,24 +67,19 @@ function stepIsComplete(content, key) {
   return sectionHasData(content, key);
 }
 
-/** The browser draft, switched to `template` when one was picked on the home page (?template=modern). */
-function loadGuestContent(template) {
-  const content = normalizeContent(guestDraft.load());
-  if (TEMPLATES.some((t) => t.key === template)) content.settings.template = template;
-  return content;
-}
-
 /**
- * `guest`: no account yet. The resume is kept in this browser (see lib/guestDraft)
+ * `guest`: no account yet. Resumes are kept in this browser (see lib/localResumes)
  * and downloading asks the user to sign up first.
  */
 export default function Editor({ guest = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const service = guest ? localCvService : cvService;
+  const homePath = guest ? "/build" : "/dashboard";
 
-  const [cv, setCv] = useState(() => (guest ? {} : null));
-  const history = useHistory(guest ? () => loadGuestContent(searchParams.get("template")) : null);
+  const [cv, setCv] = useState(null);
+  const history = useHistory(null);
   const content = history.value;
   const resetHistory = history.reset;
   const [panel, setPanel] = useState(null); // null | "review" | "job"
@@ -99,9 +93,8 @@ export default function Editor({ guest = false }) {
 
   // ---- load ----
   useEffect(() => {
-    if (guest) return; // already loaded from the browser
     let cancelled = false;
-    cvService
+    service
       .get(id)
       .then((loaded) => {
         if (cancelled) return;
@@ -112,20 +105,17 @@ export default function Editor({ guest = false }) {
       .catch((error) => {
         if (cancelled) return;
         toast.error(getErrorMessage(error, "We couldn't open that resume."));
-        navigate("/dashboard", { replace: true });
+        navigate(homePath, { replace: true });
       });
     return () => {
       cancelled = true;
     };
-  }, [guest, id, navigate, resetHistory]);
+  }, [service, homePath, id, navigate, resetHistory]);
 
   // ---- autosave ----
   const save = useCallback(
-    (next) =>
-      guest
-        ? guestDraft.save(next)
-        : cvService.update(id, { content: next, title: documentTitle(next), status: "draft" }),
-    [guest, id]
+    (next) => service.update(id, { content: next, title: documentTitle(next), status: "draft" }),
+    [service, id]
   );
   const { status, schedule, flush, isDirty } = useAutosave(save);
 
@@ -175,11 +165,11 @@ export default function Editor({ guest = false }) {
   const printPreview = usePrintResume(previewRef, content);
   const print = () => {
     if (guest) {
-      // Downloading needs an account. The draft is kept, and after signing up
-      // Build.jsx moves it to the account and comes back here with ?download=1.
+      // Downloading needs an account. The resume is kept, and after signing up
+      // Build.jsx moves it to the account and opens it with ?download=1.
       flush().catch(() => {});
       toast.info("Create a free account to download your resume. Your work is saved.");
-      navigate("/signup", { state: { from: "/build?download=1" } });
+      navigate("/signup", { state: { from: `/build/${id}?download=1` } });
       return;
     }
     // The preview isn't rendered while an uploaded file is shown, so there is nothing to print.
@@ -202,16 +192,6 @@ export default function Editor({ guest = false }) {
   useEffect(() => {
     if (content && downloadRequested) downloadAfterSignIn();
   }, [content, downloadRequested]);
-
-  // A template picked on the home page (?template=…) was applied on load: save it
-  // and drop it from the URL, so a refresh can't undo a later template change.
-  const keepPickedTemplate = useEffectEvent(() => {
-    schedule(content);
-    setSearchParams({}, { replace: true });
-  });
-  useEffect(() => {
-    if (guest && searchParams.has("template")) keepPickedTemplate();
-  }, [guest, searchParams]);
 
   const goToStep = (index) => {
     setStepIndex(index);
@@ -254,9 +234,9 @@ export default function Editor({ guest = false }) {
     <div className="flex h-dvh flex-col bg-slate-50">
       {/* Header */}
       <header className="relative z-10 flex shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/90 px-3 py-2 backdrop-blur-xl sm:gap-3 sm:px-4">
-        <Link to={guest ? "/" : "/dashboard"} className={buttonClass({ variant: "ghost", size: "sm", className: "px-2.5" })}>
+        <Link to={homePath} className={buttonClass({ variant: "ghost", size: "sm", className: "px-2.5" })}>
           <ArrowLeft className="size-4" />
-          <span className="max-sm:sr-only">{guest ? "Home" : "Dashboard"}</span>
+          <span className="max-sm:sr-only">{guest ? "My resumes" : "Dashboard"}</span>
         </Link>
         <div className="h-6 w-px bg-slate-200 max-sm:hidden" />
         <div className="min-w-0 flex-1">

@@ -19,6 +19,7 @@ const navItemClass =
 export default function Navbar({ links = [] }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const onDashboard = Boolean(useMatch("/dashboard"));
+  const onBuild = Boolean(useMatch("/build"));
   const scrolled = useScrolled();
   const headerRef = useRef(null);
   const mobileMenu = useDropdown(headerRef);
@@ -60,8 +61,8 @@ export default function Navbar({ links = [] }) {
               <Link to="/login" className={buttonClass({ variant: "ghost", size: "sm", className: "max-sm:hidden" })}>
                 Sign in
               </Link>
-              <Link to="/build" className={buttonClass({ size: "sm" })}>
-                Get started <ArrowRight className="size-3.5" />
+              <Link to={onBuild ? "/signup" : "/build"} className={buttonClass({ size: "sm" })}>
+                {onBuild ? "Sign up free" : "Get started"} <ArrowRight className="size-3.5" />
               </Link>
             </>
           )}

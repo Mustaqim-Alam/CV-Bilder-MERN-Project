@@ -170,6 +170,13 @@ export function documentTitle(content, fallback = "Untitled Resume") {
   return content?.settings?.customTitle?.trim() || resumeTitle(content, fallback);
 }
 
+/** Title and content for a copy of a saved resume. The name is stored as the custom title so autosave keeps it. */
+export function copyOf(cv) {
+  const title = `${cv.title || "Untitled Resume"} (copy)`;
+  const content = cv.content || {};
+  return { title, content: { ...content, settings: { ...content.settings, customTitle: title } } };
+}
+
 export function fileNameFor(content) {
   const name = resumeTitle(content, "Resume").replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, "");
   return `${name || "Resume"}_Resume`;

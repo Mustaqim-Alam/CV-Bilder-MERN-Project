@@ -29,6 +29,7 @@
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-float: float 7s ease-in-out infinite;
   --animate-pop: pop 140ms ease-out;
+  --animate-marquee: marquee 50s linear infinite;
 
   @keyframes fade-up {
     from {
@@ -39,6 +40,12 @@
   @keyframes float {
     50% {
       transform: translateY(-8px);
+    }
+  }
+  /* The list is doubled, so moving it by half its width loops seamlessly. */
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
     }
   }
   @keyframes pop {

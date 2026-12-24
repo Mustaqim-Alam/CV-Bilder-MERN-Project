@@ -54,6 +54,8 @@ This repository is the **React frontend**. It talks to a Node.js / Express / Mon
 
 ![Landing page](docs/screenshots/landing.png)
 
+![Job tracker: applications by stage, follow-up reminders and the resume sent](docs/screenshots/jobs.png)
+
 <p align="center">
   <img src="docs/screenshots/design.png" width="62%" alt="Design step: template, colour, font and section order" />
   <img src="docs/screenshots/mobile.png" width="22%" alt="Mobile preview" />
@@ -105,8 +107,9 @@ src/
 │   └── ui/              # Field, TagInput, ConfirmDialog, Drawer, Menu, ScoreRing, Logo, Spinner, style recipes
 ├── Pages/
 │   ├── Editor/          # Editor page, one component per step, Review and Job match panels
+│   ├── Home/            # Landing page, one file per section
 │   ├── Jobs/            # Job tracker: board, add/edit drawer
-│   ├── Dashboard.jsx  Home.jsx  Build.jsx  Payment.jsx  NotFound.jsx  GoogleCallback.jsx
+│   ├── Dashboard.jsx  Build.jsx  Payment.jsx  NotFound.jsx  GoogleCallback.jsx
 ├── templates/           # Classic, Modern, Minimal + shared section renderers
 ├── hooks/               # useAutosave, useHistory (undo/redo), useClickOutside, useDropdown, useScrolled
 ├── lib/                 # api client, cvService, resume model, review, keywords, jsonResume, jobs, session

@@ -9,7 +9,7 @@ import { relinkResume } from "../lib/jobs";
 import { localCvService, localResumes } from "../lib/localResumes";
 import { DEFAULT_SETTINGS } from "../lib/resume";
 import { selectIsAuthenticated } from "../store/userSlice";
-import { TEMPLATES } from "../templates";
+import { ACCENTS, TEMPLATES } from "../templates";
 import Dashboard from "./Dashboard";
 import Editor from "./Editor/Editor";
 
@@ -28,12 +28,13 @@ export default function Build() {
 
 /**
  * The guest's resumes. A first visit, or a template picked on the home page
- * (?template=modern), goes straight to a new resume instead.
+ * (?template=modern&accent=%234338ca), goes straight to a new resume instead.
  */
 function GuestLibrary() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const template = searchParams.get("template");
+  const accent = ACCENTS.find((a) => a.value === searchParams.get("accent"))?.value;
   const startNew = TEMPLATES.some((t) => t.key === template) || localResumes.all().length === 0;
   const [failed, setFailed] = useState(false);
   const startedRef = useRef(false);
@@ -42,14 +43,19 @@ function GuestLibrary() {
     if (!startNew || startedRef.current) return; // StrictMode runs effects twice; create only one resume
     startedRef.current = true;
     localCvService
-      .create({ content: { basic: {}, settings: { ...DEFAULT_SETTINGS, template: template || DEFAULT_SETTINGS.template } } })
+      .create({
+        content: {
+          basic: {},
+          settings: { ...DEFAULT_SETTINGS, template: template || DEFAULT_SETTINGS.template, ...(accent && { accent }) },
+        },
+      })
       .then((cv) => navigate(`/build/${cv._id}`, { replace: true }))
       .catch(() => {
         // e.g. storage is full or blocked (private mode in some browsers)
         toast.error("Your browser won't let us save here. Try another browser, or sign up to save online.");
         setFailed(true);
       });
-  }, [startNew, template, navigate]);
+  }, [startNew, template, accent, navigate]);
 
   if (startNew && !failed) return <FullPageSpinner label="Starting your resume…" />;
   return <Dashboard guest />;

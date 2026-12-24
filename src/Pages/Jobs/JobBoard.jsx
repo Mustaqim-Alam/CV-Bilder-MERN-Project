@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
-import { BellRing, CalendarDays, Clock, ExternalLink, FileText, MapPin, Plus } from "lucide-react";
+import { BellRing, CalendarDays, CircleX, Clock, ExternalLink, FileText, MapPin, Plus } from "lucide-react";
 import { useState } from "react";
 import { STAGES, followUpIn } from "../../lib/jobs";
 import { safeHref } from "../../lib/resume";
@@ -153,6 +153,13 @@ function CardBody({ job, onOpen, dragging = false }) {
       )}
 
       {followUp !== null && <FollowUp days={followUp} day={job.followUpOn} />}
+
+      {job.status === "rejected" && job.rejectionReason && (
+        <p className="mt-2.5 flex items-start gap-1.5 text-xs text-slate-600">
+          <CircleX className="mt-px size-3.5 shrink-0 text-slate-400" />
+          <span className="line-clamp-2">{job.rejectionReason}</span>
+        </p>
+      )}
 
       {job.resumeTitle && (
         <p className="mt-2.5 flex items-center gap-1.5 border-t border-slate-100 pt-2.5 text-xs text-slate-500">

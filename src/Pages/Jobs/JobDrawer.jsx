@@ -1,10 +1,10 @@
 import { Sparkles, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import Drawer from "../../Components/ui/Drawer";
 import { Field, TextAreaField, TextField } from "../../Components/ui/Field";
 import { buttonClass, inputClass, labelClass } from "../../Components/ui/styles";
-import { STAGES, stageLabel } from "../../lib/jobs";
+import { REJECTION_REASONS, STAGES, stageLabel } from "../../lib/jobs";
 import { formatDay } from "../../lib/time";
 
 /** Add or edit one job. `job` is null when closed, and has no `id` when it's new. */
@@ -35,6 +35,7 @@ export default function JobDrawer({ job, resumes, resumesPath, tailoring, onSave
 
 function JobForm({ job, resumes, resumesPath, tailoring, onSave, onDelete, onTailor, onClose }) {
   const [form, setForm] = useState(job);
+  const reasonsId = useId();
   const [error, setError] = useState("");
   const set = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -78,6 +79,22 @@ function JobForm({ job, resumes, resumesPath, tailoring, onSave, onDelete, onTai
           )}
         </Field>
         <TextField label="Job posting link" value={form.url} onChange={set("url")} inputMode="url" placeholder="acme.com/careers/123" />
+        {form.status === "rejected" && (
+          <TextField
+            className="sm:col-span-2"
+            label="Reason for rejection"
+            value={form.rejectionReason}
+            onChange={set("rejectionReason")}
+            list={reasonsId}
+            placeholder="Pick one or write your own"
+            hint="What they told you, or your best guess. Patterns show what to work on next."
+          />
+        )}
+        <datalist id={reasonsId}>
+          {REJECTION_REASONS.map((reason) => (
+            <option key={reason} value={reason} />
+          ))}
+        </datalist>
         <TextField label="Location" value={form.location} onChange={set("location")} placeholder="Remote, Bengaluru…" />
         <TextField label="Salary" value={form.salary} onChange={set("salary")} placeholder="₹12–15 LPA" />
         <TextField label="Applied on" type="date" value={form.appliedOn} onChange={set("appliedOn")} hint="Filled in when you move it to Applied." />

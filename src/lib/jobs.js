@@ -15,6 +15,19 @@ export const STAGES = [
 const STAGE_KEYS = STAGES.map((stage) => stage.key);
 export const stageLabel = (key) => STAGES.find((stage) => stage.key === key)?.label ?? "";
 
+// Suggestions for the "Reason for rejection" field; the user can also write their own.
+export const REJECTION_REASONS = [
+  "No reply",
+  "Position filled",
+  "Not enough experience",
+  "Missing a required skill",
+  "Salary didn't match",
+  "Didn't pass the technical round",
+  "Didn't pass the interview",
+  "Location or visa",
+  "I withdrew",
+];
+
 // A follow-up only makes sense while the application is still open.
 const OPEN_STAGES = new Set(["applied", "interview", "offer"]);
 
@@ -29,6 +42,7 @@ const TEXT_FIELDS = [
   "contact",
   "description",
   "notes",
+  "rejectionReason",
   "resumeId",
   "resumeTitle",
 ];
@@ -162,6 +176,7 @@ const CSV_COLUMNS = [
   ["Company", (job) => job.company],
   ["Role", (job) => job.role],
   ["Stage", (job) => stageLabel(job.status)],
+  ["Rejection reason", (job) => (job.status === "rejected" ? job.rejectionReason : "")],
   ["Applied on", (job) => job.appliedOn],
   ["Follow up on", (job) => job.followUpOn],
   ["Location", (job) => job.location],

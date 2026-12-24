@@ -46,7 +46,7 @@ export default function Jobs() {
 
   const q = query.trim().toLowerCase();
   const visibleJobs = q
-    ? jobs.filter((job) => [job.company, job.role, job.location, job.notes].some((text) => text?.toLowerCase().includes(q)))
+    ? jobs.filter((job) => [job.company, job.role, job.location, job.notes, job.rejectionReason].some((text) => text?.toLowerCase().includes(q)))
     : jobs;
 
   /** Runs a change to the saved jobs and shows the result. Storage can refuse (full, or blocked). */
@@ -72,7 +72,14 @@ export default function Jobs() {
   const move = (id, status) => {
     const job = jobs.find((item) => item.id === id);
     if (!job || job.status === status) return;
-    if (persist(() => moveJob(id, status)) && status === "offer") toast.success(`An offer from ${job.company}. Congratulations!`);
+    if (!persist(() => moveJob(id, status))) return;
+    if (status === "offer") toast.success(`An offer from ${job.company}. Congratulations!`);
+    if (status === "rejected" && !job.rejectionReason) {
+      toast(`${job.company} moved to Rejected`, {
+        description: "Noting why helps you spot what to work on.",
+        action: { label: "Add reason", onClick: () => setEditing(listJobs().find((item) => item.id === id) ?? null) },
+      });
+    }
   };
 
   const remove = (id) => {

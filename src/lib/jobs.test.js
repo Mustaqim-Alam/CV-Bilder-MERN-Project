@@ -136,7 +136,15 @@ describe("jobsToCsv", () => {
       { company: "Acme, Inc.", role: 'The "best" role', status: "applied", notes: "line 1\nline 2", salary: "=1+1" },
     ]);
     const [header, row] = csv.split("\r\n");
-    expect(header).toBe("Company,Role,Stage,Applied on,Follow up on,Location,Salary,Job link,Contact,Resume sent,Notes");
-    expect(row).toBe('"Acme, Inc.","The ""best"" role",Applied,,,,\'=1+1,,,,"line 1\nline 2"');
+    expect(header).toBe("Company,Role,Stage,Rejection reason,Applied on,Follow up on,Location,Salary,Job link,Contact,Resume sent,Notes");
+    expect(row).toBe('"Acme, Inc.","The ""best"" role",Applied,,,,,\'=1+1,,,,"line 1\nline 2"');
+  });
+
+  it("exports the rejection reason only while the job is rejected", () => {
+    const job = saveJob({ company: "Acme", status: "rejected", rejectionReason: " Position filled " });
+    expect(job.rejectionReason).toBe("Position filled");
+    expect(jobsToCsv([job]).split("\r\n")[1]).toBe("Acme,,Rejected,Position filled,,,,,,,,");
+    // Moved back to Interview: the reason is kept in case it comes back, but isn't exported.
+    expect(jobsToCsv([moveJob(job.id, "interview")]).split("\r\n")[1]).toBe("Acme,,Interview,,,,,,,,,");
   });
 });

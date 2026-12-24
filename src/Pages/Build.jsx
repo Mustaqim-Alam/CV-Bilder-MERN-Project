@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { FullPageSpinner } from "../Components/ui/Spinner";
 import { getErrorMessage } from "../lib/api";
 import { cvService } from "../lib/cvService";
+import { relinkResume } from "../lib/jobs";
 import { localCvService, localResumes } from "../lib/localResumes";
 import { DEFAULT_SETTINGS } from "../lib/resume";
 import { selectIsAuthenticated } from "../store/userSlice";
@@ -74,6 +75,7 @@ function ClaimDrafts() {
       for (const draft of drafts) {
         const cv = await cvService.create({ title: draft.title, content: draft.content });
         localResumes.remove(draft._id); // one at a time, so a failure halfway never copies twice
+        relinkResume(draft._id, cv._id); // the job tracker points at the account copy now
         if (draft._id === id || drafts.length === 1) opened = cv._id;
       }
       localResumes.clear(); // what's left was never written in

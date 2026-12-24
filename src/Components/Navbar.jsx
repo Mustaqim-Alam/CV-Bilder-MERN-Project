@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, House, LayoutGrid, LogOut, Menu, X } from "lucide-react";
+import { ArrowRight, Briefcase, ChevronDown, House, LayoutGrid, LogOut, Menu, X } from "lucide-react";
 import { useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useMatch, useNavigate } from "react-router-dom";
@@ -163,6 +163,9 @@ function AccountMenu() {
           <MenuDivider />
           <MenuLink to="/dashboard" icon={LayoutGrid} onClick={menu.close}>
             My resumes
+          </MenuLink>
+          <MenuLink to="/jobs" icon={Briefcase} onClick={menu.close}>
+            Job tracker
           </MenuLink>
           <MenuLink to="/" icon={House} onClick={menu.close}>
             Home

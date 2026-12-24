@@ -41,6 +41,7 @@ This repository is the **React frontend**. It talks to a Node.js / Express / Mon
 | **ATS-friendly PDF export** | Export uses the browser's print engine, so the PDF contains real, selectable text (no screenshots or canvas) that applicant tracking systems can parse. The file is named after the user. |
 | **Resume review** | A live 0–100 score with checks recruiters and ATS filters commonly flag (missing contact details, unquantified bullets, weak phrases), each linking to the step that fixes it. |
 | **Job match** | Paste a job description to see which skills and terms the resume is missing, and add missing skills in one click. Runs entirely in the browser. |
+| **Job tracker** | A board at `/jobs` with Wishlist, Applied, Interview, Offer and Rejected columns. Drag jobs between stages, record the resume sent, set a follow-up date (cards flag it when it is due) and export everything as CSV. "Make a tailored copy" duplicates a resume for one job and opens it with the posting already in Job match. Saved in the browser. |
 | **No sign-up to start** | Build as many resumes as you like at `/build`, each saved in the browser, and duplicate one to tailor it for another role. After signing up, they all move into the account and the download continues. |
 | **Debounced, ordered autosave** | Changes are saved 800 ms after the user stops typing. Saves run one at a time, so an older response can never overwrite newer text. Failed saves keep the change and offer a retry. |
 | **Drag-and-drop section order** | Reorder or hide sections with `@dnd-kit`, including keyboard reordering (Space + arrow keys). |
@@ -104,10 +105,11 @@ src/
 │   └── ui/              # Field, TagInput, ConfirmDialog, Drawer, Menu, ScoreRing, Logo, Spinner, style recipes
 ├── Pages/
 │   ├── Editor/          # Editor page, one component per step, Review and Job match panels
+│   ├── Jobs/            # Job tracker: board, add/edit drawer
 │   ├── Dashboard.jsx  Home.jsx  Build.jsx  Payment.jsx  NotFound.jsx  GoogleCallback.jsx
 ├── templates/           # Classic, Modern, Minimal + shared section renderers
 ├── hooks/               # useAutosave, useHistory (undo/redo), useClickOutside, useDropdown, useScrolled
-├── lib/                 # api client, cvService, resume model, review, keywords, jsonResume, session
+├── lib/                 # api client, cvService, resume model, review, keywords, jsonResume, jobs, session
 ├── store/               # Redux Toolkit store + user slice
 └── routes/              # Protected / public route guards
 ```

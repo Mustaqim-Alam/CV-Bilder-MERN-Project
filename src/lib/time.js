@@ -19,3 +19,11 @@ export function timeAgo(date) {
   }
   return "just now";
 }
+
+/** "12 Dec" for a day this year, "12 Dec 2025" otherwise. Takes YYYY-MM-DD or a timestamp. */
+export function formatDay(value) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value || "") ? new Date(`${value}T00:00`) : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(!thisYear && { year: "numeric" }) });
+}

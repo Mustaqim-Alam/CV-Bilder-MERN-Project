@@ -1,5 +1,6 @@
 // Import / export in the open JSON Resume format (https://jsonresume.org/schema),
 // so users own their data and can move it between tools.
+import { downloadFile } from "./download";
 import { filledItems, normalizeContent, skillLevelLabel, toBullets } from "./resume";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -165,11 +166,5 @@ export function parseResumeFile(text) {
 }
 
 export function downloadJson(data, fileName) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement("a"), { href: url, download: fileName });
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadFile(JSON.stringify(data, null, 2), fileName, "application/json");
 }

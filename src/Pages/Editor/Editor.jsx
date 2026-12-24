@@ -82,7 +82,8 @@ export default function Editor({ guest = false }) {
   const history = useHistory(null);
   const content = history.value;
   const resetHistory = history.reset;
-  const [panel, setPanel] = useState(null); // null | "review" | "job"
+  // ?panel=job opens Job match straight away (a copy tailored from the job tracker).
+  const [panel, setPanel] = useState(searchParams.get("panel") === "job" ? "job" : null); // null | "review" | "job"
   const [stepIndex, setStepIndex] = useState(0);
   const [mobileView, setMobileView] = useState(searchParams.get("preview") ? "preview" : "edit");
   const [editingUpload, setEditingUpload] = useState(false);

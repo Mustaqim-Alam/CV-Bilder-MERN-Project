@@ -13,6 +13,7 @@ const GoogleCallback = lazy(() => import("./Pages/GoogleCallback"));
 const Dashboard = lazy(() => import("./Pages/Dashboard"));
 const Editor = lazy(() => import("./Pages/Editor/Editor"));
 const Build = lazy(() => import("./Pages/Build"));
+const Jobs = lazy(() => import("./Pages/Jobs/Jobs"));
 const Payment = lazy(() => import("./Pages/Payment"));
 const NotFound = lazy(() => import("./Pages/NotFound"));
 
@@ -25,6 +26,7 @@ export default function App() {
           {/* Open to everyone: build first, sign up only to download. */}
           <Route path="/build" element={<Build />} />
           <Route path="/build/:id" element={<Build />} />
+          <Route path="/jobs" element={<Jobs />} />
 
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<Login />} />

@@ -29,6 +29,7 @@ export default function Dashboard({ guest = false }) {
   const editPath = (id) => (guest ? `/build/${id}` : `/editor/${id}`);
   const navLinks = [
     { to: guest ? "/build" : "/dashboard", label: "My resumes" },
+    { to: "/jobs", label: "Job tracker" },
     { href: "#templates", label: "Templates" },
   ];
 

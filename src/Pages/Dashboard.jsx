@@ -1,7 +1,7 @@
-import { AlertCircle, ArrowUpRight, FileText, Plus, RotateCw, Search, Upload } from "lucide-react";
+import { AlertCircle, ArrowRight, ArrowUpRight, FileText, HardDrive, Plus, RotateCw, Search, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import Navbar from "../Components/Navbar";
 import ResumeCard from "../Components/ResumeCard";
@@ -13,18 +13,25 @@ import { buttonClass, inputClass } from "../Components/ui/styles";
 import { getErrorMessage } from "../lib/api";
 import { cvService } from "../lib/cvService";
 import { downloadJson, parseResumeFile, toJsonResume } from "../lib/jsonResume";
+import { localCvService } from "../lib/localResumes";
 import { DEFAULT_SETTINGS, SAMPLE_CONTENT, documentTitle, fileNameFor, normalizeContent } from "../lib/resume";
 import { selectUser } from "../store/userSlice";
 import { TEMPLATES } from "../templates";
 
-const NAV_LINKS = [
-  { to: "/dashboard", label: "My resumes" },
-  { href: "#templates", label: "Templates" },
-];
-
-export default function Dashboard() {
+/**
+ * The list of resumes. `guest`: no account yet, so the resumes are the ones saved in
+ * this browser (lib/localResumes) and downloading a PDF asks the user to sign up first.
+ */
+export default function Dashboard({ guest = false }) {
   const navigate = useNavigate();
   const user = useSelector(selectUser);
+  const service = guest ? localCvService : cvService;
+  const editPath = (id) => (guest ? `/build/${id}` : `/editor/${id}`);
+  const navLinks = [
+    { to: guest ? "/build" : "/dashboard", label: "My resumes" },
+    { to: "/jobs", label: "Job tracker" },
+    { href: "#templates", label: "Templates" },
+  ];
 
   const [cvs, setCvs] = useState([]);
   const [state, setState] = useState("loading"); // loading | ready | error
@@ -54,7 +61,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    cvService
+    service
       .list()
       .then((list) => {
         if (cancelled) return;
@@ -69,7 +76,7 @@ export default function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [service, reloadKey]);
 
   // Print once the off-screen document has rendered. `print` changes identity on
   // every render, so remember what was already printed to avoid a second dialog.
@@ -91,8 +98,8 @@ export default function Dashboard() {
     setCreating(true);
     try {
       const basic = { name: "", email: user?.email || "" };
-      const cv = await cvService.create({ content: { basic, settings: { ...DEFAULT_SETTINGS, template } } });
-      navigate(`/editor/${cv._id}`);
+      const cv = await service.create({ content: { basic, settings: { ...DEFAULT_SETTINGS, template } } });
+      navigate(editPath(cv._id));
     } catch (error) {
       toast.error(getErrorMessage(error, "Couldn't create a resume."));
       setCreating(false);
@@ -111,14 +118,20 @@ export default function Dashboard() {
   };
 
   const download = (cv) =>
-    withBusy(cv._id, async () => {
-      const full = cv.content && Object.keys(cv.content).length ? cv : await cvService.get(cv._id);
+    guest
+      ? // Downloading needs an account; after signing up, Build.jsx moves this resume there and opens it.
+        () => {
+          toast.info("Create a free account to download your resume. Your work is saved.");
+          navigate("/signup", { state: { from: `/build/${cv._id}?download=1` } });
+        }
+      : withBusy(cv._id, async () => {
+      const full = cv.content && Object.keys(cv.content).length ? cv : await service.get(cv._id);
       setExportContent(normalizeContent(full.content));
     });
 
   const exportJson = (cv) =>
     withBusy(cv._id, async () => {
-      const full = cv.content && Object.keys(cv.content).length ? cv : await cvService.get(cv._id);
+      const full = cv.content && Object.keys(cv.content).length ? cv : await service.get(cv._id);
       const content = normalizeContent(full.content);
       downloadJson(toJsonResume(content), `${fileNameFor(content)}.json`);
     });
@@ -134,9 +147,9 @@ export default function Dashboard() {
     setCreating(true);
     try {
       const content = parseResumeFile(await file.text());
-      const cv = await cvService.create({ title: documentTitle(content), content });
+      const cv = await service.create({ title: documentTitle(content), content });
       toast.success("Resume imported");
-      navigate(`/editor/${cv._id}`);
+      navigate(editPath(cv._id));
     } catch (error) {
       toast.error(error.response ? getErrorMessage(error) : error.message);
       setCreating(false);
@@ -145,7 +158,7 @@ export default function Dashboard() {
 
   const duplicate = (cv) =>
     withBusy(cv._id, async () => {
-      const copy = await cvService.duplicate(cv._id);
+      const copy = await service.duplicate(cv._id);
       setCvs((prev) => [copy, ...prev]);
       toast.success("Resume duplicated");
     });
@@ -153,7 +166,7 @@ export default function Dashboard() {
   const confirmDelete = async () => {
     setDeleting(true);
     try {
-      await cvService.remove(toDelete._id);
+      await service.remove(toDelete._id);
       setCvs((prev) => prev.filter((cv) => cv._id !== toDelete._id));
       toast.success("Resume deleted");
       setToDelete(null);
@@ -173,12 +186,14 @@ export default function Dashboard() {
         <div className="absolute -top-40 left-1/2 h-80 w-4xl -translate-x-1/2 rounded-full bg-linear-to-r from-brand-200/60 via-fuchsia-100/60 to-sky-100/60 blur-3xl" />
       </div>
 
-      <Navbar links={NAV_LINKS} />
+      <Navbar links={navLinks} />
 
       <main className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-medium text-brand-600">{name ? `Welcome back, ${name}` : "Welcome back"}</p>
+            {!guest && (
+              <p className="text-sm font-medium text-brand-600">{name ? `Welcome back, ${name}` : "Welcome back"}</p>
+            )}
             <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">My resumes</h1>
             <p className="mt-2 text-slate-500">Create one resume per type of role you're applying for.</p>
           </div>
@@ -198,6 +213,19 @@ export default function Dashboard() {
           </div>
           <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={importFile} hidden />
         </div>
+
+        {guest && (
+          <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50/70 px-4 py-3.5 sm:flex-row sm:items-center">
+            <HardDrive className="size-5 shrink-0 text-brand-600 max-sm:hidden" />
+            <p className="flex-1 text-sm text-slate-700">
+              <span className="font-semibold text-slate-950">Saved only in this browser.</span> Create a free account to
+              keep your resumes safe, use them on any device and download PDFs.
+            </p>
+            <Link to="/signup" className={buttonClass({ size: "sm", className: "shrink-0" })}>
+              Sign up free <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+        )}
 
         {state === "ready" && cvs.length > 1 && (
           <div className="mt-8 flex gap-2.5">
@@ -276,6 +304,7 @@ export default function Dashboard() {
                 <ResumeCard
                   key={cv._id}
                   cv={cv}
+                  editUrl={editPath(cv._id)}
                   busy={busyId === cv._id}
                   onDownload={download(cv)}
                   onExportJson={exportJson(cv)}

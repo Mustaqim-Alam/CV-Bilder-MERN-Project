@@ -8,6 +8,8 @@ export const SECTIONS = {
   education: { label: "Education" },
   skills: { label: "Skills" },
   certificates: { label: "Certifications" },
+  languages: { label: "Languages" },
+  awards: { label: "Awards" },
 };
 
 export const DEFAULT_SECTION_ORDER = Object.keys(SECTIONS);
@@ -16,6 +18,8 @@ export const DEFAULT_SETTINGS = {
   template: "classic",
   accent: "#1d3557",
   font: "sans",
+  // Text size and line spacing: "compact" | "standard" | "roomy" (see DENSITIES in templates).
+  density: "standard",
   sectionOrder: DEFAULT_SECTION_ORDER,
   hiddenSections: [],
   // Optional name for the resume itself ("Frontend roles"). Empty = use the person's name.
@@ -33,7 +37,10 @@ export const SKILL_LEVELS = [
 export const uid = () =>
   globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
-const LIST_KEYS = ["experience", "education", "projects", "skills", "certificates"];
+// Spoken languages, most fluent first.
+export const LANGUAGE_LEVELS = ["Native", "Fluent", "Professional", "Conversational", "Basic"];
+
+const LIST_KEYS = ["experience", "education", "projects", "skills", "certificates", "languages", "awards"];
 
 function normaliseList(list) {
   if (!Array.isArray(list)) return [];
@@ -111,6 +118,9 @@ export function toBullets(text) {
     .filter(Boolean);
 }
 
+/** Adds `line` as a new line at the end of `text`. */
+export const appendLine = (text, line) => (text?.trim() ? `${text.replace(/\s+$/, "")}\n${line}` : line);
+
 export function dateRange(start, end, current) {
   const finish = current ? "Present" : end;
   if (start && finish) return `${start} – ${finish}`;
@@ -158,6 +168,13 @@ export function resumeTitle(content, fallback = "Untitled Resume") {
 /** Name shown on the dashboard: the custom name if the user set one, otherwise the person's name. */
 export function documentTitle(content, fallback = "Untitled Resume") {
   return content?.settings?.customTitle?.trim() || resumeTitle(content, fallback);
+}
+
+/** Title and content for a copy of a saved resume. The name is stored as the custom title so autosave keeps it. */
+export function copyOf(cv) {
+  const title = `${cv.title || "Untitled Resume"} (copy)`;
+  const content = cv.content || {};
+  return { title, content: { ...content, settings: { ...content.settings, customTitle: title } } };
 }
 
 export function fileNameFor(content) {
@@ -243,4 +260,8 @@ export const SAMPLE_CONTENT = normalizeContent({
     { name: "Docker", level: 60 },
   ],
   certificates: [{ name: "AWS Certified Developer – Associate", authority: "Amazon Web Services", year: "2024" }],
+  languages: [
+    { name: "English", level: "Native" },
+    { name: "Spanish", level: "Conversational" },
+  ],
 });

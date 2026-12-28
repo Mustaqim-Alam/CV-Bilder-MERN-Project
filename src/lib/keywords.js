@@ -168,7 +168,8 @@ const SKILLS = DICTIONARY.trim()
 
 /** Everything on the resume as one searchable string. */
 export function resumeText(content) {
-  const { basic = {}, experience = [], education = [], projects = [], skills = [], certificates = [] } = content;
+  const { basic = {}, experience = [], education = [], projects = [], skills = [], certificates = [], languages = [], awards = [] } =
+    content;
   const parts = [
     basic.title,
     basic.summary,
@@ -177,6 +178,8 @@ export function resumeText(content) {
     ...projects.flatMap((p) => [p.title, p.description, ...(p.technologies || [])]),
     ...skills.map((s) => s.name),
     ...certificates.flatMap((c) => [c.name, c.authority]),
+    ...languages.map((l) => l.name),
+    ...awards.flatMap((a) => [a.title, a.description]),
   ];
   return parts.filter(Boolean).join("\n");
 }

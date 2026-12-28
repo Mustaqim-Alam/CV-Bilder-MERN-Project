@@ -1,4 +1,5 @@
 import api from "./api";
+import { copyOf } from "./resume";
 
 // All resume (CV) endpoints in one place. Components never build URLs themselves.
 export const cvService = {
@@ -16,10 +17,6 @@ export const cvService = {
   remove: (id) => api.delete(`/cv/${id}`),
 
   async duplicate(id) {
-    const original = await cvService.get(id);
-    const title = `${original.title || "Untitled Resume"} (copy)`;
-    const content = original.content || {};
-    // Store the name as a custom title so the editor's autosave doesn't rename it back.
-    return cvService.create({ title, content: { ...content, settings: { ...content.settings, customTitle: title } } });
+    return cvService.create(copyOf(await cvService.get(id)));
   },
 };

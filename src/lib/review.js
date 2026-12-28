@@ -1,5 +1,6 @@
 // Rule-based resume review: what recruiters and ATS filters commonly flag.
 // Each check points at the editor step that fixes it.
+import { PLACEHOLDER } from "./phrases";
 import { filledItems, safeHref, toBullets } from "./resume";
 
 const WEIGHT = { error: 12, warning: 6, tip: 3 };
@@ -141,6 +142,17 @@ export function reviewResume(content) {
     passed: weak.length === 0,
     message: "Replace passive phrases like “responsible for” with action verbs: Built, Led, Reduced, Shipped.",
     detail: weak.slice(0, 2).map((b) => `“${b.length > 70 ? `${b.slice(0, 70)}…` : b}”`).join("  "),
+  });
+
+  // Left over from the example phrases (e.g. "by [X]%").
+  const unfilled = [summary, ...bullets].filter((text) => PLACEHOLDER.test(text));
+  check(checks, {
+    id: "placeholders",
+    step: PLACEHOLDER.test(summary) ? "basic" : "experience",
+    severity: "error",
+    passed: unfilled.length === 0,
+    message: "Replace the [placeholders] from the example text with your own details.",
+    detail: unfilled.slice(0, 2).map((t) => `“${t.length > 70 ? `${t.slice(0, 70)}…` : t}”`).join("  "),
   });
 
   const long = bullets.filter((b) => b.length > 220);

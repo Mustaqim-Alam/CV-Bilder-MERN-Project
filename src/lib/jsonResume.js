@@ -1,6 +1,7 @@
 // Import / export in the open JSON Resume format (https://jsonresume.org/schema),
 // so users own their data and can move it between tools.
-import { normalizeContent, skillLevelLabel, toBullets } from "./resume";
+import { downloadFile } from "./download";
+import { filledItems, normalizeContent, skillLevelLabel, toBullets } from "./resume";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -78,6 +79,10 @@ export function toJsonResume(content) {
     certificates: c.certificates.map((cert) =>
       nonEmpty({ name: cert.name, issuer: cert.authority, date: toIsoDate(cert.year), url: cert.link })
     ),
+    languages: filledItems(c.languages).map((l) => nonEmpty({ language: l.name, fluency: l.level })),
+    awards: filledItems(c.awards).map((a) =>
+      nonEmpty({ title: a.title, awarder: a.issuer, date: toIsoDate(a.year), summary: a.description })
+    ),
     meta: { canonical: "https://jsonresume.org/schema", version: "v1.0.0", inkfolio: { settings: c.settings } },
   };
 }
@@ -133,6 +138,13 @@ export function fromJsonResume(json) {
       year: fromIsoDate(c.date)?.slice(-4),
       link: c.url,
     })),
+    languages: (json.languages || []).map((l) => ({ name: l.language, level: l.fluency })),
+    awards: (json.awards || []).map((a) => ({
+      title: a.title,
+      issuer: a.awarder,
+      year: fromIsoDate(a.date)?.slice(-4),
+      description: a.summary,
+    })),
     // "careermaker" is the key older exports used, before the rename.
     settings: (json.meta?.inkfolio ?? json.meta?.careermaker)?.settings,
   });
@@ -154,11 +166,5 @@ export function parseResumeFile(text) {
 }
 
 export function downloadJson(data, fileName) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement("a"), { href: url, download: fileName });
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadFile(JSON.stringify(data, null, 2), fileName, "application/json");
 }

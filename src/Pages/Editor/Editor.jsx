@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  CircleCheck,
   Cloud,
   CloudCheck,
   Code,
@@ -36,11 +37,10 @@ import { useAutosave } from "../../hooks/useAutosave";
 import { useHistory } from "../../hooks/useHistory";
 import { API_URL, getErrorMessage } from "../../lib/api";
 import { cvService } from "../../lib/cvService";
-import { guestDraft } from "../../lib/guestDraft";
+import { localCvService } from "../../lib/localResumes";
 import { documentTitle, isContentEmpty, normalizeContent, resumeTitle, sectionHasData, uid } from "../../lib/resume";
 import { reviewResume } from "../../lib/review";
 import { scoreTone } from "../../lib/score";
-import { TEMPLATES } from "../../templates";
 import JobMatchPanel from "./panels/JobMatchPanel";
 import ReviewPanel from "./panels/ReviewPanel";
 import CertificatesStep from "./steps/CertificatesStep";
@@ -56,9 +56,9 @@ const STEPS = [
   { key: "experience", label: "Experience", icon: Briefcase, title: "Work experience", description: "Most recent first. Show achievements, not just duties.", component: ExperienceStep },
   { key: "education", label: "Education", icon: GraduationCap, title: "Education", description: "Degrees, diplomas and relevant schooling.", component: EducationStep },
   { key: "projects", label: "Projects", icon: FolderKanban, title: "Projects", description: "Side projects, open source, or notable work projects.", component: ProjectsStep },
-  { key: "skills", label: "Skills", icon: Code, title: "Skills", description: "The tools and abilities this role asks for.", component: SkillsStep },
-  { key: "certificates", label: "Certifications", icon: Award, title: "Certifications", description: "Licences, certifications and courses.", component: CertificatesStep },
-  { key: "settings", label: "Design", icon: Palette, title: "Design", description: "Pick a template, colour, font and section order.", component: DesignStep },
+  { key: "skills", label: "Skills", icon: Code, title: "Skills & languages", description: "The tools and abilities this role asks for.", component: SkillsStep },
+  { key: "certificates", label: "Certifications", icon: Award, title: "Certifications & awards", description: "Licences, courses, and awards that prove your results.", component: CertificatesStep },
+  { key: "settings", label: "Design", icon: Palette, title: "Design", description: "Pick a template, colour, font, spacing and section order.", component: DesignStep },
 ];
 
 function stepIsComplete(content, key) {
@@ -67,39 +67,35 @@ function stepIsComplete(content, key) {
   return sectionHasData(content, key);
 }
 
-/** The browser draft, switched to `template` when one was picked on the home page (?template=modern). */
-function loadGuestContent(template) {
-  const content = normalizeContent(guestDraft.load());
-  if (TEMPLATES.some((t) => t.key === template)) content.settings.template = template;
-  return content;
-}
-
 /**
- * `guest`: no account yet. The resume is kept in this browser (see lib/guestDraft)
+ * `guest`: no account yet. Resumes are kept in this browser (see lib/localResumes)
  * and downloading asks the user to sign up first.
  */
 export default function Editor({ guest = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const service = guest ? localCvService : cvService;
+  const homePath = guest ? "/build" : "/dashboard";
 
-  const [cv, setCv] = useState(() => (guest ? {} : null));
-  const history = useHistory(guest ? () => loadGuestContent(searchParams.get("template")) : null);
+  const [cv, setCv] = useState(null);
+  const history = useHistory(null);
   const content = history.value;
   const resetHistory = history.reset;
-  const [panel, setPanel] = useState(null); // null | "review" | "job"
+  // ?panel=job opens Job match straight away (a copy tailored from the job tracker).
+  const [panel, setPanel] = useState(searchParams.get("panel") === "job" ? "job" : null); // null | "review" | "job"
   const [stepIndex, setStepIndex] = useState(0);
   const [mobileView, setMobileView] = useState(searchParams.get("preview") ? "preview" : "edit");
   const [editingUpload, setEditingUpload] = useState(false);
+  const [pageCount, setPageCount] = useState(1);
   const previewRef = useRef(null);
   const formScrollRef = useRef(null);
   const tabsRef = useRef(null);
 
   // ---- load ----
   useEffect(() => {
-    if (guest) return; // already loaded from the browser
     let cancelled = false;
-    cvService
+    service
       .get(id)
       .then((loaded) => {
         if (cancelled) return;
@@ -110,20 +106,17 @@ export default function Editor({ guest = false }) {
       .catch((error) => {
         if (cancelled) return;
         toast.error(getErrorMessage(error, "We couldn't open that resume."));
-        navigate("/dashboard", { replace: true });
+        navigate(homePath, { replace: true });
       });
     return () => {
       cancelled = true;
     };
-  }, [guest, id, navigate, resetHistory]);
+  }, [service, homePath, id, navigate, resetHistory]);
 
   // ---- autosave ----
   const save = useCallback(
-    (next) =>
-      guest
-        ? guestDraft.save(next)
-        : cvService.update(id, { content: next, title: documentTitle(next), status: "draft" }),
-    [guest, id]
+    (next) => service.update(id, { content: next, title: documentTitle(next), status: "draft" }),
+    [service, id]
   );
   const { status, schedule, flush, isDirty } = useAutosave(save);
 
@@ -173,11 +166,11 @@ export default function Editor({ guest = false }) {
   const printPreview = usePrintResume(previewRef, content);
   const print = () => {
     if (guest) {
-      // Downloading needs an account. The draft is kept, and after signing up
-      // Build.jsx moves it to the account and comes back here with ?download=1.
+      // Downloading needs an account. The resume is kept, and after signing up
+      // Build.jsx moves it to the account and opens it with ?download=1.
       flush().catch(() => {});
       toast.info("Create a free account to download your resume. Your work is saved.");
-      navigate("/signup", { state: { from: "/build?download=1" } });
+      navigate("/signup", { state: { from: `/build/${id}?download=1` } });
       return;
     }
     // The preview isn't rendered while an uploaded file is shown, so there is nothing to print.
@@ -200,16 +193,6 @@ export default function Editor({ guest = false }) {
   useEffect(() => {
     if (content && downloadRequested) downloadAfterSignIn();
   }, [content, downloadRequested]);
-
-  // A template picked on the home page (?template=…) was applied on load: save it
-  // and drop it from the URL, so a refresh can't undo a later template change.
-  const keepPickedTemplate = useEffectEvent(() => {
-    schedule(content);
-    setSearchParams({}, { replace: true });
-  });
-  useEffect(() => {
-    if (guest && searchParams.has("template")) keepPickedTemplate();
-  }, [guest, searchParams]);
 
   const goToStep = (index) => {
     setStepIndex(index);
@@ -252,9 +235,9 @@ export default function Editor({ guest = false }) {
     <div className="flex h-dvh flex-col bg-slate-50">
       {/* Header */}
       <header className="relative z-10 flex shrink-0 items-center gap-2 border-b border-slate-200/80 bg-white/90 px-3 py-2 backdrop-blur-xl sm:gap-3 sm:px-4">
-        <Link to={guest ? "/" : "/dashboard"} className={buttonClass({ variant: "ghost", size: "sm", className: "px-2.5" })}>
+        <Link to={homePath} className={buttonClass({ variant: "ghost", size: "sm", className: "px-2.5" })}>
           <ArrowLeft className="size-4" />
-          <span className="max-sm:sr-only">{guest ? "Home" : "Dashboard"}</span>
+          <span className="max-sm:sr-only">{guest ? "My resumes" : "Dashboard"}</span>
         </Link>
         <div className="h-6 w-px bg-slate-200 max-sm:hidden" />
         <div className="min-w-0 flex-1">
@@ -396,6 +379,7 @@ export default function Editor({ guest = false }) {
                   value={content[step.key]}
                   content={content}
                   onChange={(value) => update(step.key, value)}
+                  onUpdate={update}
                 />
               </div>
 
@@ -434,9 +418,16 @@ export default function Editor({ guest = false }) {
               title="Uploaded resume"
             />
           ) : (
-            <ScaledPreview showPageBreaks className="mx-auto max-w-[820px]">
-              <ResumeDocument ref={previewRef} content={content} />
-            </ScaledPreview>
+            <>
+              <PageCount
+                count={pageCount}
+                compact={content.settings.density === "compact"}
+                onCompact={() => update("settings", { ...content.settings, density: "compact" })}
+              />
+              <ScaledPreview showPageBreaks onPageCountChange={setPageCount} className="mx-auto max-w-[820px]">
+                <ResumeDocument ref={previewRef} content={content} />
+              </ScaledPreview>
+            </>
           )}
         </section>
       </div>
@@ -461,6 +452,36 @@ export default function Editor({ guest = false }) {
           onAddSkills={addSkills}
         />
       </Drawer>
+    </div>
+  );
+}
+
+/** "Fits on 1 page", or the page count with a one-click way to fit more on a page. */
+function PageCount({ count, compact, onCompact }) {
+  return (
+    <div className="mx-auto mb-3 flex max-w-[820px] justify-center" aria-live="polite">
+      {count <= 1 ? (
+        <p className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">
+          <CircleCheck className="size-3.5" /> Fits on 1 page
+        </p>
+      ) : (
+        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full bg-amber-50 py-1 pr-1.5 pl-3 text-xs font-medium text-amber-800 ring-1 ring-amber-100">
+          <span className="flex items-center gap-1.5">
+            <FileText className="size-3.5" /> {count} pages
+          </span>
+          {compact ? (
+            <span className="pr-1.5 font-normal text-amber-700">Trim older or less relevant points to fit on one.</span>
+          ) : (
+            <button
+              type="button"
+              onClick={onCompact}
+              className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-amber-900 shadow-xs ring-1 ring-amber-200 transition hover:bg-amber-100"
+            >
+              Use compact spacing
+            </button>
+          )}
+        </p>
+      )}
     </div>
   );
 }

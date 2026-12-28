@@ -1,11 +1,12 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PAGE_BREAKS_MM, MM_TO_PX, PAGE_HEIGHT_PX, PAGE_WIDTH_PX } from "./page";
 
 /**
  * Shows an A4 resume scaled down to fit its container's width.
- * With `showPageBreaks`, draws a dashed line where the PDF will start a new page.
+ * With `showPageBreaks`, draws a dashed line where the PDF will start a new page
+ * and reports the number of pages through `onPageCountChange`.
  */
-export default function ScaledPreview({ children, maxScale = 1, showPageBreaks = false, className = "" }) {
+export default function ScaledPreview({ children, maxScale = 1, showPageBreaks = false, onPageCountChange, className = "" }) {
   const outerRef = useRef(null);
   const innerRef = useRef(null);
   const [scale, setScale] = useState(0);
@@ -38,6 +39,10 @@ export default function ScaledPreview({ children, maxScale = 1, showPageBreaks =
   }, [maxScale, showPageBreaks]);
 
   const breaks = showPageBreaks ? pageBreakOffsets(contentHeight) : [];
+  const pageCount = breaks.length + 1;
+  useEffect(() => {
+    onPageCountChange?.(pageCount);
+  }, [onPageCountChange, pageCount]);
 
   return (
     <div ref={outerRef} className={className}>

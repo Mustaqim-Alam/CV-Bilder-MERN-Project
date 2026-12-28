@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { afterSignInPath } from "../lib/guestDraft";
+import { afterSignInPath } from "../lib/localResumes";
 import { selectIsAuthenticated } from "../store/userSlice";
 
 /** Login / signup: signed-in users go back to where they came from, or to their dashboard. */

@@ -1,10 +1,13 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, Eye, EyeOff, GripVertical } from "lucide-react";
+import { Check, ClipboardCopy, Eye, EyeOff, GripVertical } from "lucide-react";
+import { toast } from "sonner";
 import ResumeThumbnail from "../../../Components/resume/ResumeThumbnail";
+import { buttonClass } from "../../../Components/ui/styles";
+import { toPlainText } from "../../../lib/plainText";
 import { SECTIONS, sectionHasData } from "../../../lib/resume";
-import { ACCENTS, FONTS, TEMPLATES } from "../../../templates";
+import { ACCENTS, DENSITIES, FONTS, TEMPLATES } from "../../../templates";
 
 export default function DesignStep({ content, onChange }) {
   const settings = content.settings;
@@ -88,8 +91,57 @@ export default function DesignStep({ content, onChange }) {
         </div>
       </section>
 
+      <section>
+        <h3 className="text-sm font-semibold text-slate-900">Text size & spacing</h3>
+        <p className="mt-1 mb-3 text-xs text-slate-500">Compact fits more on a page without cutting anything.</p>
+        <div className="flex gap-1 rounded-full bg-slate-100 p-1" role="radiogroup" aria-label="Text size and spacing">
+          {Object.entries(DENSITIES).map(([key, density]) => {
+            const active = (settings.density ?? "standard") === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => set({ density: key })}
+                className={`flex-1 rounded-full py-1.5 text-sm font-medium transition ${
+                  active ? "bg-white text-slate-950 shadow-sm ring-1 ring-slate-900/5" : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                {density.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <SectionOrder content={content} onChange={set} />
+
+      <PlainTextExport content={content} />
     </div>
+  );
+}
+
+function PlainTextExport({ content }) {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(toPlainText(content));
+      toast.success("Copied. Paste it into the application form.");
+    } catch {
+      toast.error("Your browser blocked copying. Try again, or use Download PDF.");
+    }
+  };
+
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5">
+      <div>
+        <h3 className="text-sm font-semibold text-slate-900">Plain text version</h3>
+        <p className="mt-0.5 text-xs text-slate-500">For job portals that ask you to paste your resume into a box.</p>
+      </div>
+      <button type="button" onClick={copy} className={buttonClass({ variant: "secondary", size: "sm" })}>
+        <ClipboardCopy className="size-4" /> Copy as plain text
+      </button>
+    </section>
   );
 }
 

@@ -16,6 +16,11 @@ describe("reviewResume", () => {
     expect(reviewResume(SAMPLE_CONTENT).score).toBeGreaterThanOrEqual(80);
   });
 
+  it("flags placeholders left over from the example text", () => {
+    expect(issueIds({ basic: { summary: "Developer with [X] years of experience." } })).toContain("placeholders");
+    expect(issueIds(SAMPLE_CONTENT)).not.toContain("placeholders");
+  });
+
   it("flags links that aren't real web addresses", () => {
     const flagged = (url) => issueIds({ basic: { socials: { portfolio: url } } }).includes("links");
     expect(flagged("my site")).toBe(true);

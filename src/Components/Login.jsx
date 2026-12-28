@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import api, { getErrorMessage } from "../lib/api";
-import { afterSignInPath } from "../lib/guestDraft";
+import { afterSignInPath } from "../lib/localResumes";
 import { signIn } from "../store/userSlice";
 import AuthLayout from "./auth/AuthLayout";
 import GoogleButton from "./auth/GoogleButton";

@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, House, LayoutGrid, LogOut, Menu, X } from "lucide-react";
+import { ArrowRight, Briefcase, ChevronDown, House, LayoutGrid, LogOut, Menu, X } from "lucide-react";
 import { useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useMatch, useNavigate } from "react-router-dom";
@@ -19,6 +19,7 @@ const navItemClass =
 export default function Navbar({ links = [] }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const onDashboard = Boolean(useMatch("/dashboard"));
+  const onBuild = Boolean(useMatch("/build"));
   const scrolled = useScrolled();
   const headerRef = useRef(null);
   const mobileMenu = useDropdown(headerRef);
@@ -60,8 +61,8 @@ export default function Navbar({ links = [] }) {
               <Link to="/login" className={buttonClass({ variant: "ghost", size: "sm", className: "max-sm:hidden" })}>
                 Sign in
               </Link>
-              <Link to="/build" className={buttonClass({ size: "sm" })}>
-                Get started <ArrowRight className="size-3.5" />
+              <Link to={onBuild ? "/signup" : "/build"} className={buttonClass({ size: "sm" })}>
+                {onBuild ? "Sign up free" : "Get started"} <ArrowRight className="size-3.5" />
               </Link>
             </>
           )}
@@ -162,6 +163,9 @@ function AccountMenu() {
           <MenuDivider />
           <MenuLink to="/dashboard" icon={LayoutGrid} onClick={menu.close}>
             My resumes
+          </MenuLink>
+          <MenuLink to="/jobs" icon={Briefcase} onClick={menu.close}>
+            Job tracker
           </MenuLink>
           <MenuLink to="/" icon={House} onClick={menu.close}>
             Home
